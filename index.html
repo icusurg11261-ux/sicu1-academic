@@ -1,29 +1,2601 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>วันวิชาการ SICU 1</title>
-  <link rel="manifest" href="./manifest.json">
-  <meta name="theme-color" content="#0f4c81">
-  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
-  <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="วิชาการ SICU 1">
-  <style>
-    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #0f4c81; }
-    iframe { width: 100%; height: 100dvh; border: none; display: block; }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ทะเบียนและประวัติครุภัณฑ์ | หอผู้ป่วยหนักศัลยกรรม 1 โรงพยาบาลอุดรธานี</title>
+
+    <!-- Google Fonts: Sarabun & Prompt -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Supabase JS v2 CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Sarabun', 'sans-serif'],
+                        heading: ['Prompt', 'Sarabun', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* ==================== THEME VARIABLES ==================== */
+        :root, [data-theme="teal"] {
+            --header-from: #0f766e;
+            --header-to: #0e7490;
+            --thead-from: #134e4a;
+            --thead-to: #164e63;
+            --accent: #0d9488;
+            --accent-hover: #0f766e;
+            --accent-soft: #f0fdfa;
+            --accent-border: #99f6e4;
+            --accent-text: #0f766e;
+        }
+        [data-theme="indigo"] {
+            --header-from: #3730a3;
+            --header-to: #4f46e5;
+            --thead-from: #1e1b4b;
+            --thead-to: #312e81;
+            --accent: #4f46e5;
+            --accent-hover: #4338ca;
+            --accent-soft: #eef2ff;
+            --accent-border: #c7d2fe;
+            --accent-text: #3730a3;
+        }
+        [data-theme="emerald"] {
+            --header-from: #047857;
+            --header-to: #059669;
+            --thead-from: #064e3b;
+            --thead-to: #065f46;
+            --accent: #059669;
+            --accent-hover: #047857;
+            --accent-soft: #ecfdf5;
+            --accent-border: #a7f3d0;
+            --accent-text: #047857;
+        }
+        [data-theme="slate"] {
+            --header-from: #1e293b;
+            --header-to: #334155;
+            --thead-from: #0f172a;
+            --thead-to: #1e293b;
+            --accent: #334155;
+            --accent-hover: #1e293b;
+            --accent-soft: #f8fafc;
+            --accent-border: #cbd5e1;
+            --accent-text: #1e293b;
+        }
+
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background-color: #f1f5f9;
+            color: #1e293b;
+        }
+
+        h1, h2, h3, .font-heading {
+            font-family: 'Prompt', 'Sarabun', sans-serif;
+        }
+
+        .theme-header {
+            background: linear-gradient(135deg, var(--header-from), var(--header-to));
+        }
+        .theme-thead {
+            background: linear-gradient(90deg, var(--thead-from), var(--thead-to));
+        }
+        .theme-btn {
+            background-color: var(--accent);
+            color: #ffffff;
+        }
+        .theme-btn:hover {
+            background-color: var(--accent-hover);
+        }
+        .theme-tab-active {
+            border-bottom-color: var(--accent) !important;
+            color: var(--accent-text) !important;
+            background-color: var(--accent-soft) !important;
+        }
+        .theme-badge-soft {
+            background-color: var(--accent-soft);
+            color: var(--accent-text);
+            border-color: var(--accent-border);
+        }
+
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        /* ==================== A4 PRINT STYLES (MULTI-PAGE SAFE) ==================== */
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 12mm 12mm;
+            }
+            html, body {
+                display: block !important;
+                background: #ffffff !important;
+                color: #000000 !important;
+                height: auto !important;
+                min-height: 0 !important;
+                overflow: visible !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .print-only {
+                display: block !important;
+            }
+            .print-force-show {
+                display: block !important;
+            }
+            .print-break-inside-avoid {
+                break-inside: avoid;
+                page-break-inside: avoid;
+            }
+            #historyModal {
+                position: static !important;
+                inset: auto !important;
+                display: block !important;
+                background: transparent !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                backdrop-filter: none !important;
+                overflow: visible !important;
+            }
+            #printArea {
+                position: static !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                max-height: none !important;
+                overflow: visible !important;
+                box-shadow: none !important;
+                border: none !important;
+                border-radius: 0 !important;
+                display: block !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+            #printBody {
+                overflow: visible !important;
+                padding: 0 !important;
+            }
+            #histSectionInfo, #histSectionPM, #histSectionRepairs {
+                margin-top: 16px;
+            }
+        }
+    </style>
 </head>
-<body>
-  <iframe src="https://script.google.com/macros/s/AKfycbwSR5HfXdW2A5ZHcA7qMykpvIpZXbnDWtv0TM7qbbndcB28QcXr_JbDcG4BE74c4Ou_Zg/exec" allow="clipboard-read; clipboard-write"></iframe>
-  <script>
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
-      });
-    }
-  </script>
+<body class="min-h-screen flex flex-col">
+
+    <!-- ==================== LOADING OVERLAY ==================== -->
+    <div id="loadingOverlay" class="fixed inset-0 z-[100] hidden bg-slate-900/40 backdrop-blur-[2px] flex items-center justify-center no-print">
+        <div class="bg-white rounded-2xl px-6 py-4 shadow-xl flex items-center gap-3 border border-slate-200">
+            <div class="w-5 h-5 border-2 border-slate-300 border-t-teal-600 rounded-full animate-spin"></div>
+            <span id="loadingText" class="text-sm font-semibold text-slate-700">กำลังเชื่อมต่อฐานข้อมูล...</span>
+        </div>
+    </div>
+
+    <!-- ==================== HEADER / NAVBAR ==================== -->
+    <header class="theme-header text-white sticky top-0 z-30 shadow-md no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-wrap justify-between items-center py-3 gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="bg-white/15 backdrop-blur-sm p-2.5 rounded-xl border border-white/20 shadow-inner">
+                        <i data-lucide="heart-pulse" class="w-6 h-6 text-white"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-base sm:text-xl font-bold leading-tight tracking-tight">ทะเบียนและประวัติครุภัณฑ์</h1>
+                        <p class="text-xs sm:text-sm text-white/90 leading-snug">หอผู้ป่วยหนักศัลยกรรม 1 โรงพยาบาลอุดรธานี</p>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                    <button id="pinStatusBtn" onclick="togglePinLock()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/15 hover:bg-white/25 border border-white/25 transition">
+                        <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+                        <span>โหมดอ่านอย่างเดียว 🔒</span>
+                    </button>
+
+                    <button onclick="syncFromDatabase()" title="ซิงค์ข้อมูลล่าสุด" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-white/15 hover:bg-white/25 border border-white/25 transition">
+                        <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                        <span class="hidden md:inline">รีเฟรช</span>
+                    </button>
+
+                    <div class="relative">
+                        <select id="themeSelector" onchange="changeTheme(this.value)" title="เปลี่ยนธีมสี" class="appearance-none bg-white/15 hover:bg-white/25 text-white text-xs font-semibold pl-3 pr-7 py-1.5 rounded-xl border border-white/25 outline-none cursor-pointer transition">
+                            <option value="teal" class="text-slate-800">🎨 Ocean Teal</option>
+                            <option value="indigo" class="text-slate-800">🎨 Royal Indigo</option>
+                            <option value="emerald" class="text-slate-800">🎨 Emerald Mint</option>
+                            <option value="slate" class="text-slate-800">🎨 Midnight Slate</option>
+                        </select>
+                        <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-white/80 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                    </div>
+
+                    <button onclick="requireAdmin(() => openAssetModal())" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-white text-slate-800 hover:bg-slate-100 transition shadow-sm">
+                        <i data-lucide="plus" class="w-4 h-4"></i>
+                        <span>เพิ่มครุภัณฑ์</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== TOP 4 MAIN CATEGORY TABS ==================== -->
+    <div class="bg-white border-b border-slate-200 shadow-sm no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div id="mainCategoryTabs" class="flex items-center gap-1 sm:gap-2 overflow-x-auto pt-2"></div>
+        </div>
+    </div>
+
+    <!-- ==================== MAIN CONTENT ==================== -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 space-y-5 no-print">
+
+        <!-- KPI SUMMARY CARDS -->
+        <section class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
+            <div onclick="quickFilter('ALL')" class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm hover:shadow-md transition cursor-pointer flex items-center justify-between">
+                <div>
+                    <p class="text-xs font-medium text-slate-500">ทั้งหมดในหมวดนี้</p>
+                    <p id="kpiTotal" class="text-2xl sm:text-3xl font-bold text-slate-800 mt-1">0</p>
+                    <p class="text-[11px] text-slate-400 mt-0.5">รายการครุภัณฑ์</p>
+                </div>
+                <div class="w-10 h-10 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center shrink-0">
+                    <i data-lucide="boxes" class="w-5 h-5"></i>
+                </div>
+            </div>
+
+            <div onclick="quickFilter('READY')" class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm hover:shadow-md transition cursor-pointer flex items-center justify-between">
+                <div>
+                    <p class="text-xs font-medium text-slate-500">พร้อมใช้งาน</p>
+                    <p id="kpiReady" class="text-2xl sm:text-3xl font-bold text-emerald-600 mt-1">0</p>
+                    <p class="text-[11px] text-emerald-600/80 mt-0.5">สถานะปกติ</p>
+                </div>
+                <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                    <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+                </div>
+            </div>
+
+            <div onclick="switchSubTab('repairs')" class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm hover:shadow-md transition cursor-pointer flex items-center justify-between">
+                <div>
+                    <p class="text-xs font-medium text-slate-500">กำลังส่งซ่อม</p>
+                    <p id="kpiRepairing" class="text-2xl sm:text-3xl font-bold text-rose-600 mt-1">0</p>
+                    <p class="text-[11px] text-rose-500 mt-0.5">คลิกติดตามงาน</p>
+                </div>
+                <div class="w-10 h-10 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
+                    <i data-lucide="wrench" class="w-5 h-5"></i>
+                </div>
+            </div>
+
+            <div onclick="switchSubTab('pm')" class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm hover:shadow-md transition cursor-pointer flex items-center justify-between">
+                <div>
+                    <p class="text-xs font-medium text-slate-500">ใกล้ครบ / เลย PM</p>
+                    <p id="kpiPMDue" class="text-2xl sm:text-3xl font-bold text-sky-600 mt-1">0</p>
+                    <p class="text-[11px] text-sky-600/80 mt-0.5">ภายใน 30 วัน / เกินกำหนด</p>
+                </div>
+                <div class="w-10 h-10 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center shrink-0">
+                    <i data-lucide="calendar-clock" class="w-5 h-5"></i>
+                </div>
+            </div>
+
+            <div onclick="quickFilter('WARRANTY')" class="col-span-2 md:col-span-1 bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm hover:shadow-md transition cursor-pointer flex items-center justify-between">
+                <div>
+                    <p class="text-xs font-medium text-slate-500">ใกล้หมด / หมดประกัน</p>
+                    <p id="kpiWarranty" class="text-2xl sm:text-3xl font-bold text-amber-600 mt-1">0</p>
+                    <p class="text-[11px] text-amber-600/80 mt-0.5">ภายใน 60 วัน / หมดแล้ว</p>
+                </div>
+                <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+                    <i data-lucide="shield-alert" class="w-5 h-5"></i>
+                </div>
+            </div>
+        </section>
+
+        <!-- SUB-TABS & WORKSPACE -->
+        <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="px-4 pt-3 border-b border-slate-200 flex flex-wrap justify-between items-center gap-3 bg-slate-50/70">
+                <div class="flex items-center gap-1 overflow-x-auto" id="subTabs">
+                    <button onclick="switchSubTab('groups')" data-subtab="groups" class="subtab-btn px-3.5 py-2.5 text-sm font-semibold border-b-2 border-transparent text-slate-600 hover:text-slate-900 rounded-t-xl whitespace-nowrap flex items-center gap-2 transition">
+                        <i data-lucide="layout-grid" class="w-4 h-4"></i>
+                        <span>ภาพรวมแยกตามกลุ่ม</span>
+                    </button>
+                    <button onclick="switchSubTab('table')" data-subtab="table" class="subtab-btn px-3.5 py-2.5 text-sm font-semibold border-b-2 border-transparent text-slate-600 hover:text-slate-900 rounded-t-xl whitespace-nowrap flex items-center gap-2 transition">
+                        <i data-lucide="table-2" class="w-4 h-4"></i>
+                        <span>ตารางทะเบียน</span>
+                    </button>
+                    <button onclick="switchSubTab('pm')" data-subtab="pm" class="subtab-btn px-3.5 py-2.5 text-sm font-semibold border-b-2 border-transparent text-slate-600 hover:text-slate-900 rounded-t-xl whitespace-nowrap flex items-center gap-2 transition">
+                        <i data-lucide="clipboard-check" class="w-4 h-4"></i>
+                        <span>รอบ PM / สอบเทียบ</span>
+                        <span id="subtabPMBadge" class="hidden px-1.5 py-0.5 text-[11px] font-bold bg-sky-600 text-white rounded-full">0</span>
+                    </button>
+                    <button onclick="switchSubTab('repairs')" data-subtab="repairs" class="subtab-btn px-3.5 py-2.5 text-sm font-semibold border-b-2 border-transparent text-slate-600 hover:text-slate-900 rounded-t-xl whitespace-nowrap flex items-center gap-2 transition">
+                        <i data-lucide="clipboard-list" class="w-4 h-4"></i>
+                        <span>ติดตามงานส่งซ่อม</span>
+                        <span id="subtabRepairBadge" class="hidden px-1.5 py-0.5 text-[11px] font-bold bg-rose-500 text-white rounded-full">0</span>
+                    </button>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-1.5 pb-2">
+                    <button onclick="requireAdmin(() => openGroupModal())" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold text-slate-700 bg-white border border-slate-300 rounded-xl hover:bg-slate-50 transition">
+                        <i data-lucide="folder-cog" class="w-3.5 h-3.5 text-slate-500"></i>
+                        <span>จัดการกลุ่ม</span>
+                    </button>
+                    <button onclick="exportAssetsCSV()" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold text-slate-700 bg-white border border-slate-300 rounded-xl hover:bg-slate-50 transition">
+                        <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 text-emerald-600"></i>
+                        <span>Export ทะเบียน</span>
+                    </button>
+                    <button onclick="exportPMCSV()" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold text-slate-700 bg-white border border-slate-300 rounded-xl hover:bg-slate-50 transition">
+                        <i data-lucide="calendar-check" class="w-3.5 h-3.5 text-sky-600"></i>
+                        <span>Export PM</span>
+                    </button>
+                    <button onclick="exportRepairsCSV()" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold text-slate-700 bg-white border border-slate-300 rounded-xl hover:bg-slate-50 transition">
+                        <i data-lucide="download" class="w-3.5 h-3.5 text-rose-600"></i>
+                        <span>Export ซ่อม</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- ==================== VIEW 1: GROUP OVERVIEW & 2-LEVEL DRILL-DOWN ==================== -->
+            <div id="viewGroups" class="p-4 sm:p-5">
+                <div id="groupOverviewWrapper">
+                    <div class="mb-3">
+                        <p class="text-xs text-slate-500">คลิกที่การ์ดกลุ่มใดก็ได้ (เช่น Respirator) เพื่อเจาะดูรายการเครื่องและสถานะ PM ภายในกลุ่มนั้น</p>
+                    </div>
+                    <div id="groupCardsContainer" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+                    <div id="emptyGroupsState" class="hidden py-12 text-center">
+                        <div class="w-14 h-14 bg-slate-100 text-slate-400 rounded-full flex items-center justify-center mx-auto mb-3">
+                            <i data-lucide="folder-open" class="w-7 h-7"></i>
+                        </div>
+                        <p class="text-slate-600 font-semibold">ยังไม่มีกลุ่มครุภัณฑ์ในหมวดนี้</p>
+                        <button onclick="requireAdmin(() => openGroupModal())" class="mt-3 px-4 py-2 text-xs font-semibold theme-btn rounded-xl transition">
+                            + สร้างกลุ่มแรก
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Level 2: Group Drill-Down -->
+                <div id="groupDrilldownWrapper" class="hidden space-y-4">
+                    <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 flex flex-wrap justify-between items-center gap-3">
+                        <div class="flex items-center gap-3">
+                            <button onclick="exitGroupDrilldown()" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 rounded-xl transition shadow-sm">
+                                <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                                <span>กลับไปทุกกลุ่ม</span>
+                            </button>
+                            <div class="flex items-center gap-2">
+                                <span id="drillGroupDot" class="w-3.5 h-3.5 rounded-full shrink-0"></span>
+                                <div>
+                                    <h3 id="drillGroupName" class="text-base sm:text-lg font-bold text-slate-800 leading-tight"></h3>
+                                    <p id="drillGroupSummary" class="text-xs text-slate-500 mt-0.5"></p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+                            <div class="relative flex-1 sm:w-56">
+                                <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                                <input type="text" id="drillSearchInput" oninput="renderGroupDrilldown()" placeholder="ค้นหาเลขพัสดุ / รุ่น..." class="w-full pl-8 pr-3 py-1.5 text-xs bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500">
+                            </div>
+                            <button onclick="requireAdmin(() => openAssetModal(null, selectedGroupId))" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold theme-btn rounded-xl shadow-sm transition shrink-0">
+                                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                                <span>เพิ่มเครื่องในกลุ่มนี้</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="drillAssetsContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+                </div>
+            </div>
+
+            <!-- ==================== VIEW 2: TABLE VIEW ==================== -->
+            <div id="viewTable" class="hidden">
+                <div class="p-4 bg-slate-50/70 border-b border-slate-200 flex flex-col md:flex-row gap-3 justify-between items-stretch md:items-center">
+                    <div class="relative flex-1 max-w-md">
+                        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="searchInput" oninput="renderTableView()" placeholder="ค้นหาหมายเลขพัสดุ, ชื่อครุภัณฑ์, ยี่ห้อ/รุ่น, บริษัท..." class="w-full pl-10 pr-4 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500">
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <select id="filterGroup" onchange="renderTableView()" class="text-sm bg-white border border-slate-300 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-teal-500">
+                            <option value="ALL">ทุกกลุ่ม</option>
+                        </select>
+                        <select id="filterStatus" onchange="renderTableView()" class="text-sm bg-white border border-slate-300 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-teal-500">
+                            <option value="ALL">ทุกสถานะ</option>
+                            <option value="READY">พร้อมใช้งาน</option>
+                            <option value="REPAIRING">กำลังส่งซ่อม</option>
+                            <option value="PM_DUE">ใกล้ครบ/เลยกำหนด PM</option>
+                            <option value="WARRANTY">ใกล้หมด/หมดประกัน</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="theme-thead text-white text-xs font-semibold uppercase tracking-wider">
+                                <th class="py-3.5 px-4 whitespace-nowrap">หมายเลขพัสดุ</th>
+                                <th class="py-3.5 px-4">ชื่อครุภัณฑ์ / กลุ่ม</th>
+                                <th class="py-3.5 px-4">ยี่ห้อ / รุ่น</th>
+                                <th class="py-3.5 px-4 whitespace-nowrap">PM รอบถัดไป</th>
+                                <th class="py-3.5 px-4 whitespace-nowrap">วันที่รับ / หมดประกัน</th>
+                                <th class="py-3.5 px-4 whitespace-nowrap">สถานะ</th>
+                                <th class="py-3.5 px-4 text-right whitespace-nowrap">จัดการ</th>
+                            </tr>
+                        </thead>
+                        <tbody id="assetTableBody" class="divide-y divide-slate-200/70 text-sm"></tbody>
+                    </table>
+                </div>
+
+                <div id="emptyTableState" class="hidden py-12 text-center">
+                    <div class="w-14 h-14 bg-slate-100 text-slate-400 rounded-full flex items-center justify-center mx-auto mb-3">
+                        <i data-lucide="inbox" class="w-7 h-7"></i>
+                    </div>
+                    <p class="text-slate-600 font-semibold">ไม่พบรายการครุภัณฑ์ที่ตรงกับเงื่อนไข</p>
+                </div>
+            </div>
+
+            <!-- ==================== VIEW 3: PM SCHEDULE & HISTORY ==================== -->
+            <div id="viewPM" class="hidden p-4 sm:p-5 space-y-4">
+                <div class="flex flex-wrap justify-between items-center gap-3 pb-3 border-b border-slate-200">
+                    <div class="inline-flex bg-slate-100 p-1 rounded-xl">
+                        <button id="btnPMDue" onclick="setPMTabFilter('due')" class="px-3.5 py-1.5 text-xs font-bold rounded-lg bg-white text-sky-700 shadow-sm transition">
+                            ครบกำหนด / ยังไม่เคย PM
+                        </button>
+                        <button id="btnPMAll" onclick="setPMTabFilter('all')" class="px-3.5 py-1.5 text-xs font-bold rounded-lg text-slate-600 hover:text-slate-900 transition">
+                            ประวัติ PM ทั้งหมด
+                        </button>
+                    </div>
+                    <p class="text-xs text-slate-500">แจ้งเตือนสีส้มก่อนถึงรอบ PM 30 วัน และสีแดงเมื่อเลยกำหนด</p>
+                </div>
+                <div id="pmListContainer" class="space-y-3"></div>
+            </div>
+
+            <!-- ==================== VIEW 4: REPAIR TRACKING ==================== -->
+            <div id="viewRepairs" class="hidden p-4 sm:p-5 space-y-4">
+                <div class="flex flex-wrap justify-between items-center gap-3 pb-3 border-b border-slate-200">
+                    <div class="inline-flex bg-slate-100 p-1 rounded-xl">
+                        <button id="btnRepairsOngoing" onclick="setRepairTabFilter('ongoing')" class="px-3.5 py-1.5 text-xs font-bold rounded-lg bg-white text-rose-600 shadow-sm transition">
+                            กำลังส่งซ่อม
+                        </button>
+                        <button id="btnRepairsCompleted" onclick="setRepairTabFilter('completed')" class="px-3.5 py-1.5 text-xs font-bold rounded-lg text-slate-600 hover:text-slate-900 transition">
+                            ประวัติซ่อมเสร็จแล้ว
+                        </button>
+                    </div>
+                    <div class="text-xs text-slate-500">
+                        คลิก <strong>+ บันทึกการติดตาม</strong> เพื่อลงบันทึกคำตอบจากช่าง/บริษัทแต่ละครั้ง
+                    </div>
+                </div>
+                <div id="repairsListContainer" class="space-y-4"></div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="bg-white border-t border-slate-200 py-3.5 mt-auto no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between items-center gap-2 text-xs text-slate-500">
+            <p id="connectionStatusText">สถานะ: กำลังตรวจสอบการเชื่อมต่อ...</p>
+            <span class="text-slate-600 font-medium">พัฒนาโดย พว.อมรินทร์ วินไทย</span>
+        </div>
+    </footer>
+
+    <!-- ==================== MODAL: PIN LOCK ==================== -->
+    <div id="pinModal" class="fixed inset-0 z-[70] hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-xs p-6 text-center space-y-4">
+            <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-700 flex items-center justify-center mx-auto">
+                <i data-lucide="key-round" class="w-6 h-6"></i>
+            </div>
+            <div>
+                <h3 class="text-lg font-bold text-slate-800">ปลดล็อกโหมดแก้ไขข้อมูล</h3>
+                <p class="text-xs text-slate-500 mt-1">กรุณากรอกรหัสผ่านผู้ดูแล (PIN) เพื่อเพิ่ม แก้ไข หรือลบข้อมูล</p>
+            </div>
+            <form onsubmit="submitPin(event)" class="space-y-3">
+                <input type="password" id="pinInput" inputmode="numeric" autocomplete="off" required placeholder="กรอกรหัส PIN" class="w-full text-center tracking-[0.4em] text-lg font-bold px-4 py-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-teal-500 outline-none">
+                <p id="pinErrorMsg" class="hidden text-xs font-semibold text-rose-600">รหัส PIN ไม่ถูกต้อง กรุณาลองใหม่</p>
+                <div class="flex gap-2 pt-1">
+                    <button type="button" onclick="closePinModal()" class="flex-1 py-2 text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition">ยกเลิก</button>
+                    <button type="submit" class="flex-1 py-2 text-sm font-semibold theme-btn rounded-xl transition">ปลดล็อก</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: MANAGE GROUPS ==================== -->
+    <div id="groupModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-lg max-h-[88vh] flex flex-col overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-200 flex justify-between items-center bg-slate-50">
+                <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+                    <i data-lucide="folder-cog" class="w-5 h-5 text-slate-600"></i>
+                    <span>จัดการกลุ่มครุภัณฑ์ (<span id="groupModalCatLabel"></span>)</span>
+                </h2>
+                <button onclick="closeGroupModal()" class="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <div class="p-5 overflow-y-auto space-y-4">
+                <form id="groupForm" onsubmit="saveGroup(event)" class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-3">
+                    <input type="hidden" id="editGroupId">
+                    <div class="flex gap-2">
+                        <input type="text" id="groupNameInput" required placeholder="ชื่อกลุ่ม เช่น Respirator, Infusion pump..." class="flex-1 px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-teal-500">
+                        <input type="color" id="groupColorInput" value="#0d9488" title="เลือกสีแถบกลุ่ม" class="w-11 h-10 p-1 bg-white border border-slate-300 rounded-xl cursor-pointer">
+                    </div>
+                    <div class="flex justify-end gap-2">
+                        <button type="button" id="cancelEditGroupBtn" onclick="resetGroupForm()" class="hidden px-3 py-1.5 text-xs font-semibold text-slate-600 bg-slate-200 rounded-lg">ยกเลิกแก้ไข</button>
+                        <button type="submit" id="saveGroupBtn" class="px-4 py-1.5 text-xs font-semibold theme-btn rounded-lg transition">+ เพิ่มกลุ่ม</button>
+                    </div>
+                </form>
+                <div id="groupManageList" class="divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: ADD / EDIT ASSET (SINGLE & BULK) ==================== -->
+    <div id="assetModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-2xl max-h-[92vh] flex flex-col overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-200 flex justify-between items-center bg-slate-50">
+                <h2 id="assetModalTitle" class="text-base font-bold text-slate-800">เพิ่มครุภัณฑ์ใหม่</h2>
+                <button onclick="closeAssetModal()" class="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+
+            <div id="assetModeTabs" class="px-6 pt-3 border-b border-slate-200 flex gap-2 bg-white">
+                <button type="button" id="tabSingleAdd" onclick="setAssetAddMode('single')" class="px-4 py-2 text-xs font-bold border-b-2 theme-tab-active rounded-t-lg transition">เพิ่มทีละเครื่อง</button>
+                <button type="button" id="tabBulkAdd" onclick="setAssetAddMode('bulk')" class="px-4 py-2 text-xs font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-800 rounded-t-lg transition">เพิ่มหลายหมายเลขพร้อมกัน (Bulk)</button>
+            </div>
+
+            <form id="assetForm" onsubmit="saveAsset(event)" class="p-6 overflow-y-auto space-y-4">
+                <input type="hidden" id="editAssetId">
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">หมวดใหญ่ <span class="text-rose-500">*</span></label>
+                        <select id="formAssetCategory" onchange="populateGroupDropdownForForm()" required class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-teal-500">
+                            <option value="medical">ครุภัณฑ์การแพทย์</option>
+                            <option value="office">ครุภัณฑ์สำนักงาน</option>
+                            <option value="computer">ครุภัณฑ์คอมพิวเตอร์</option>
+                            <option value="household">ครุภัณฑ์งานบ้านงานครัว</option>
+                        </select>
+                    </div>
+                    <div>
+                        <div class="flex items-center justify-between mb-1">
+                            <label class="block text-xs font-semibold text-slate-700">กลุ่มครุภัณฑ์ <span class="text-rose-500">*</span></label>
+                            <button type="button" onclick="toggleInlineQuickGroup()" class="inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-bold text-teal-700 bg-teal-50 hover:bg-teal-100 border border-teal-200 rounded-lg transition">
+                                <i data-lucide="plus" class="w-3 h-3"></i>
+                                <span>สร้างกลุ่มใหม่</span>
+                            </button>
+                        </div>
+                        <select id="formAssetGroup" required class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-teal-500"></select>
+                    </div>
+                </div>
+
+                <!-- Inline Quick-Create Group Panel -->
+                <div id="inlineQuickGroupPanel" class="hidden bg-teal-50/70 border border-teal-200 rounded-xl p-3.5 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-teal-900 flex items-center gap-1.5">
+                            <i data-lucide="folder-plus" class="w-4 h-4 text-teal-600"></i>
+                            <span>สร้างกลุ่มครุภัณฑ์ใหม่ในหมวดที่เลือก</span>
+                        </span>
+                        <button type="button" onclick="toggleInlineQuickGroup(false)" class="text-slate-400 hover:text-slate-600 p-0.5">
+                            <i data-lucide="x" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                    <div class="flex flex-col sm:flex-row gap-2">
+                        <input type="text" id="inlineQuickGroupName" onkeydown="if(event.key==='Enter'){event.preventDefault();saveInlineQuickGroup();}" placeholder="เช่น Respirator, Infusion pump, Syringe pump..." class="flex-1 px-3 py-2 text-sm bg-white border border-teal-300 rounded-xl outline-none focus:ring-2 focus:ring-teal-500">
+                        <button type="button" onclick="saveInlineQuickGroup()" class="px-4 py-2 text-xs font-bold theme-btn rounded-xl shadow-sm shrink-0 transition">
+                            บันทึกกลุ่ม
+                        </button>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="text-[11px] font-semibold text-slate-600">สีแถบกลุ่ม:</span>
+                        <input type="hidden" id="inlineQuickGroupColor" value="#0d9488">
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" onclick="selectInlineGroupColor('#0d9488')" data-color="#0d9488" class="inline-swatch w-5 h-5 rounded-full bg-[#0d9488] ring-2 ring-offset-1 ring-slate-800 transition"></button>
+                            <button type="button" onclick="selectInlineGroupColor('#2563eb')" data-color="#2563eb" class="inline-swatch w-5 h-5 rounded-full bg-[#2563eb] hover:scale-110 transition"></button>
+                            <button type="button" onclick="selectInlineGroupColor('#7c3aed')" data-color="#7c3aed" class="inline-swatch w-5 h-5 rounded-full bg-[#7c3aed] hover:scale-110 transition"></button>
+                            <button type="button" onclick="selectInlineGroupColor('#059669')" data-color="#059669" class="inline-swatch w-5 h-5 rounded-full bg-[#059669] hover:scale-110 transition"></button>
+                            <button type="button" onclick="selectInlineGroupColor('#d97706')" data-color="#d97706" class="inline-swatch w-5 h-5 rounded-full bg-[#d97706] hover:scale-110 transition"></button>
+                            <button type="button" onclick="selectInlineGroupColor('#e11d48')" data-color="#e11d48" class="inline-swatch w-5 h-5 rounded-full bg-[#e11d48] hover:scale-110 transition"></button>
+                            <button type="button" onclick="selectInlineGroupColor('#475569')" data-color="#475569" class="inline-swatch w-5 h-5 rounded-full bg-[#475569] hover:scale-110 transition"></button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Single Asset No -->
+                <div id="singleAssetNoWrapper">
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">หมายเลขพัสดุ <span class="text-rose-500">*</span></label>
+                    <input type="text" id="formAssetNo" placeholder="เช่น 6515-001-0001/01" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-teal-500">
+                </div>
+
+                <!-- Bulk Asset Nos -->
+                <div id="bulkAssetNoWrapper" class="hidden">
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">หมายเลขพัสดุ (พิมพ์บรรทัดละ 1 หมายเลข หรือคั่นด้วยลูกน้ำ) <span class="text-rose-500">*</span></label>
+                    <textarea id="formBulkAssetNos" rows="4" placeholder="6515-002-0010/01&#10;6515-002-0010/02&#10;6515-002-0010/03" class="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-teal-500"></textarea>
+                    <p class="text-[11px] text-slate-500 mt-1">ระบบจะตรวจสอบหมายเลขพัสดุซ้ำให้อัตโนมัติก่อนบันทึก</p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">ชื่อครุภัณฑ์ <span class="text-rose-500">*</span></label>
+                        <input type="text" id="formAssetName" required placeholder="เช่น เครื่องช่วยหายใจชนิดควบคุมปริมาตร" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-teal-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">ยี่ห้อ / รุ่น</label>
+                        <input type="text" id="formBrandModel" placeholder="เช่น Puritan Bennett 980" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-teal-500">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">วันที่รับ</label>
+                        <input type="date" id="formReceivedDate" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-teal-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">วันที่หมดประกัน</label>
+                        <input type="date" id="formWarrantyEnd" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-teal-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">ราคา (บาท)</label>
+                        <input type="number" id="formPrice" min="0" step="any" placeholder="0" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-teal-500">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">บริษัท / ผู้จำหน่าย</label>
+                        <input type="text" id="formCompany" placeholder="เช่น บจก.เมดโทรนิค" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-teal-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">โทรศัพท์ติดต่อ / แฟกซ์</label>
+                        <input type="text" id="formContact" placeholder="เช่น 02-123-4567" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-teal-500">
+                    </div>
+                </div>
+
+                <div class="flex justify-end gap-2 pt-3 border-t border-slate-200">
+                    <button type="button" onclick="closeAssetModal()" class="px-4 py-2 text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition">ยกเลิก</button>
+                    <button type="submit" class="px-5 py-2 text-sm font-semibold theme-btn rounded-xl transition shadow-sm">บันทึกข้อมูล</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: ASSET DETAIL / PM / REPAIRS & A4 PRINT ==================== -->
+    <div id="historyModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
+        <div id="printArea" class="bg-white rounded-2xl shadow-2xl w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-200 flex flex-wrap justify-between items-center gap-3 bg-slate-50 no-print">
+                <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <h2 class="text-base sm:text-lg font-bold text-slate-800">แฟ้มประวัติครุภัณฑ์</h2>
+                        <span id="histAssetNoBadge" class="px-2.5 py-0.5 text-xs font-bold font-mono bg-slate-800 text-white rounded-lg"></span>
+                        <span id="histStatusPill"></span>
+                    </div>
+                    <p id="histAssetTitle" class="text-xs sm:text-sm text-slate-500 mt-0.5"></p>
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5">
+                    <button onclick="requireAdmin(() => openPMModal(currentHistoryAssetId))" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-sky-600 hover:bg-sky-700 text-white rounded-xl transition">
+                        <i data-lucide="clipboard-check" class="w-3.5 h-3.5"></i>
+                        <span>บันทึก PM</span>
+                    </button>
+                    <button onclick="requireAdmin(() => openRepairModal(currentHistoryAssetId))" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-rose-600 hover:bg-rose-700 text-white rounded-xl transition">
+                        <i data-lucide="wrench" class="w-3.5 h-3.5"></i>
+                        <span>แจ้งส่งซ่อม</span>
+                    </button>
+                    <button onclick="requireAdmin(() => { const id = currentHistoryAssetId; closeHistoryModal(); openAssetModal(id); })" class="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold text-slate-700 bg-white border border-slate-300 hover:bg-slate-100 rounded-xl transition" title="แก้ไขข้อมูลครุภัณฑ์">
+                        <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                    </button>
+                    <button onclick="requireAdmin(() => confirmDeleteAsset(currentHistoryAssetId))" class="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold text-rose-600 bg-white border border-rose-200 hover:bg-rose-50 rounded-xl transition" title="ลบครุภัณฑ์นี้">
+                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                    </button>
+                    <button onclick="window.print()" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 bg-white border border-slate-300 hover:bg-slate-100 rounded-xl transition">
+                        <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+                        <span>พิมพ์ A4</span>
+                    </button>
+                    <button onclick="closeHistoryModal()" class="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg"><i data-lucide="x" class="w-5 h-5"></i></button>
+                </div>
+            </div>
+
+            <!-- 3 Detail Tabs -->
+            <div class="px-5 pt-2.5 border-b border-slate-200 flex items-center gap-1 bg-white overflow-x-auto no-print">
+                <button onclick="switchHistoryTab('info')" data-htab="info" class="htab-btn px-3.5 py-2 text-xs sm:text-sm font-bold border-b-2 rounded-t-lg whitespace-nowrap transition">ข้อมูลครุภัณฑ์</button>
+                <button onclick="switchHistoryTab('pm')" data-htab="pm" class="htab-btn px-3.5 py-2 text-xs sm:text-sm font-bold border-b-2 rounded-t-lg whitespace-nowrap transition">
+                    ประวัติ PM / สอบเทียบ <span id="histPMCountBadge" class="ml-1 px-1.5 py-0.5 text-[10px] rounded-full bg-sky-100 text-sky-700">0</span>
+                </button>
+                <button onclick="switchHistoryTab('repairs')" data-htab="repairs" class="htab-btn px-3.5 py-2 text-xs sm:text-sm font-bold border-b-2 rounded-t-lg whitespace-nowrap transition">
+                    ประวัติการซ่อมบำรุง <span id="histRepairCountBadge" class="ml-1 px-1.5 py-0.5 text-[10px] rounded-full bg-rose-100 text-rose-700">0</span>
+                </button>
+            </div>
+
+            <!-- Printable Body -->
+            <div id="printBody" class="p-5 sm:p-6 overflow-y-auto space-y-6 flex-1">
+                <div class="hidden print-only text-center border-b-2 border-slate-800 pb-3 mb-4">
+                    <h1 class="text-xl font-bold text-black">ทะเบียนและประวัติครุภัณฑ์</h1>
+                    <p class="text-sm font-semibold text-slate-800 mt-0.5">หอผู้ป่วยหนักศัลยกรรม 1 โรงพยาบาลอุดรธานี</p>
+                    <p class="text-xs text-slate-600 mt-1">เอกสารประวัติการบำรุงรักษา (PM) และการส่งซ่อม • พิมพ์เมื่อ <span id="printTimestamp"></span></p>
+                </div>
+
+                <!-- Section 1: Master Info -->
+                <div id="histSectionInfo" class="print-force-show space-y-4">
+                    <div id="histMasterGrid" class="bg-slate-50 border border-slate-200 rounded-2xl p-4 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs sm:text-sm"></div>
+                    <div id="histQuickSummary" class="grid grid-cols-1 sm:grid-cols-3 gap-3 no-print"></div>
+                </div>
+
+                <!-- Section 2: PM / Calibration History -->
+                <div id="histSectionPM" class="print-force-show">
+                    <div class="flex flex-wrap justify-between items-center gap-2 mb-3 pb-2 border-b border-slate-200">
+                        <h3 class="text-sm sm:text-base font-bold text-slate-800 flex items-center gap-2">
+                            <i data-lucide="clipboard-check" class="w-4 h-4 text-sky-600 no-print"></i>
+                            <span>ประวัติการทำ PM และสอบเทียบ (Calibration)</span>
+                        </h3>
+                        <button onclick="requireAdmin(() => openPMModal(currentHistoryAssetId))" class="no-print px-3 py-1 text-xs font-semibold bg-sky-50 text-sky-700 border border-sky-200 hover:bg-sky-100 rounded-xl transition">
+                            + เพิ่มบันทึก PM
+                        </button>
+                    </div>
+                    <div id="histPMContainer" class="space-y-2.5"></div>
+                </div>
+
+                <!-- Section 3: Repair History -->
+                <div id="histSectionRepairs" class="print-force-show">
+                    <div class="flex flex-wrap justify-between items-center gap-2 mb-3 pb-2 border-b border-slate-200">
+                        <h3 class="text-sm sm:text-base font-bold text-slate-800 flex items-center gap-2">
+                            <i data-lucide="history" class="w-4 h-4 text-rose-600 no-print"></i>
+                            <span>ประวัติการส่งซ่อมและการติดตาม</span>
+                        </h3>
+                        <span class="text-xs sm:text-sm font-bold text-slate-700 bg-slate-100 px-3 py-1 rounded-xl">
+                            ค่าซ่อมสะสม: <span id="histTotalCost" class="text-rose-600">0</span> บาท
+                        </span>
+                    </div>
+                    <div id="histRepairsContainer" class="space-y-3"></div>
+                </div>
+
+                <!-- Formal A4 Signature Block -->
+                <div class="hidden print-only pt-8 mt-6 grid grid-cols-2 gap-8 text-center text-sm print-break-inside-avoid">
+                    <div class="space-y-8">
+                        <p>ลงชื่อ............................................................</p>
+                        <div>
+                            <p>(............................................................)</p>
+                            <p class="font-semibold mt-1">ผู้ดูแลครุภัณฑ์</p>
+                        </div>
+                    </div>
+                    <div class="space-y-8">
+                        <p>ลงชื่อ............................................................</p>
+                        <div>
+                            <p>(............................................................)</p>
+                            <p class="font-semibold mt-1">หัวหน้าหอผู้ป่วยหนักศัลยกรรม 1</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: ADD / EDIT PM RECORD ==================== -->
+    <div id="pmModal" class="fixed inset-0 z-[60] hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-lg overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-200 flex justify-between items-center bg-slate-50">
+                <h2 id="pmModalTitle" class="text-base font-bold text-slate-800 flex items-center gap-2">
+                    <i data-lucide="clipboard-check" class="w-5 h-5 text-sky-600"></i>
+                    <span>บันทึกประวัติการทำ PM / สอบเทียบ</span>
+                </h2>
+                <button onclick="closePMModal()" class="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form id="pmForm" onsubmit="savePM(event)" class="p-5 space-y-4">
+                <input type="hidden" id="pmAssetId">
+                <input type="hidden" id="editPMId">
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">วันที่ทำ PM / สอบเทียบ <span class="text-rose-500">*</span></label>
+                        <input type="date" id="formPMDate" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-sky-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">ประเภทงาน <span class="text-rose-500">*</span></label>
+                        <select id="formPMType" required class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-sky-500">
+                            <option value="PM ตามรอบ">PM ตามรอบ (บำรุงรักษาเชิงป้องกัน)</option>
+                            <option value="สอบเทียบ (Calibration)">สอบเทียบ (Calibration)</option>
+                            <option value="PM + สอบเทียบ">PM + สอบเทียบพร้อมกัน</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">ผลการตรวจ <span class="text-rose-500">*</span></label>
+                        <select id="formPMResult" required class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-sky-500">
+                            <option value="ผ่านพร้อมใช้">ผ่านพร้อมใช้</option>
+                            <option value="พบข้อบกพร่องต้องส่งซ่อม">พบข้อบกพร่องต้องส่งซ่อม</option>
+                        </select>
+                    </div>
+                    <div>
+                        <div class="flex items-center justify-between mb-1">
+                            <label class="block text-xs font-semibold text-slate-700">วันครบกำหนดรอบถัดไป</label>
+                            <div class="flex gap-1">
+                                <button type="button" onclick="setNextPMMonths(6)" class="px-1.5 py-0.5 text-[10px] font-bold bg-sky-50 text-sky-700 border border-sky-200 rounded hover:bg-sky-100">+6 ด.</button>
+                                <button type="button" onclick="setNextPMMonths(12)" class="px-1.5 py-0.5 text-[10px] font-bold bg-sky-50 text-sky-700 border border-sky-200 rounded hover:bg-sky-100">+1 ปี</button>
+                            </div>
+                        </div>
+                        <input type="date" id="formPMNextDue" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-sky-500">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">ผู้ดำเนินการ (ศูนย์เครื่องมือแพทย์ / บริษัท)</label>
+                    <input type="text" id="formPMPerformedBy" placeholder="เช่น ศูนย์เครื่องมือแพทย์ รพ.อุดรธานี หรือ ช่างบริษัท" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-sky-500">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">หมายเหตุ / รายละเอียดเพิ่มเติม</label>
+                    <textarea id="formPMNotes" rows="2" placeholder="เช่น เปลี่ยน Filter, ตรวจเช็กแบตเตอรี่ปกติ, ติดสติกเกอร์ผ่านสอบเทียบแล้ว..." class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-sky-500"></textarea>
+                </div>
+
+                <div class="flex justify-end gap-2 pt-2 border-t border-slate-200">
+                    <button type="button" onclick="closePMModal()" class="px-4 py-2 text-sm font-semibold text-slate-600 bg-slate-100 rounded-xl">ยกเลิก</button>
+                    <button type="submit" class="px-5 py-2 text-sm font-semibold bg-sky-600 hover:bg-sky-700 text-white rounded-xl transition">บันทึกประวัติ PM</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: ADD / EDIT REPAIR ==================== -->
+    <div id="repairModal" class="fixed inset-0 z-[60] hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-lg overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-200 flex justify-between items-center bg-slate-50">
+                <h2 id="repairModalTitle" class="text-base font-bold text-slate-800">บันทึกการส่งซ่อม</h2>
+                <button onclick="closeRepairModal()" class="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form id="repairForm" onsubmit="saveRepair(event)" class="p-5 space-y-4">
+                <input type="hidden" id="repairAssetId">
+                <input type="hidden" id="editRepairId">
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">วันเดือนปีที่ส่งซ่อม <span class="text-rose-500">*</span></label>
+                        <input type="date" id="formSentDate" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-teal-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">วันเดือนปีที่ซ่อมเสร็จ <span class="text-slate-400 font-normal">(ว่าง = กำลังซ่อม)</span></label>
+                        <input type="date" id="formCompletedDate" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-teal-500">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">อาการที่เสีย <span class="text-rose-500">*</span></label>
+                    <textarea id="formSymptom" rows="2" required placeholder="ระบุอาการผิดปกติหรือรหัส Error..." class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-teal-500"></textarea>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">การแก้ไข / อะไหล่ที่เปลี่ยน</label>
+                    <textarea id="formResolution" rows="2" placeholder="ระบุรายละเอียดการซ่อมเมื่อได้รับเครื่องคืน..." class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-teal-500"></textarea>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">ราคาที่ซ่อม (บาท)</label>
+                    <input type="number" id="formRepairCost" min="0" step="any" value="0" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-teal-500">
+                </div>
+
+                <div class="flex justify-end gap-2 pt-2 border-t border-slate-200">
+                    <button type="button" onclick="closeRepairModal()" class="px-4 py-2 text-sm font-semibold text-slate-600 bg-slate-100 rounded-xl">ยกเลิก</button>
+                    <button type="submit" class="px-5 py-2 text-sm font-semibold theme-btn rounded-xl">บันทึกข้อมูลซ่อม</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: ADD FOLLOW-UP ==================== -->
+    <div id="followupModal" class="fixed inset-0 z-[65] hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-200 flex justify-between items-center bg-slate-50">
+                <h2 class="text-base font-bold text-slate-800">บันทึกการติดตามงานซ่อม</h2>
+                <button onclick="closeFollowupModal()" class="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form id="followupForm" onsubmit="saveFollowup(event)" class="p-5 space-y-4">
+                <input type="hidden" id="followupRepairId">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">วันที่ติดตาม <span class="text-rose-500">*</span></label>
+                    <input type="date" id="formFollowupDate" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-teal-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">คำตอบที่ได้จากการติดตาม <span class="text-rose-500">*</span></label>
+                    <textarea id="formFollowupResponse" rows="3" required placeholder="เช่น รออะไหล่จากบริษัท คาดว่าส่งคืนวันศุกร์นี้..." class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-teal-500"></textarea>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">ผู้ให้ข้อมูล / ช่างผู้ประสานงาน</label>
+                    <input type="text" id="formFollowupContact" placeholder="เช่น คุณสมชาย (ช่างบริษัท)" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-teal-500">
+                </div>
+                <div class="flex justify-end gap-2 pt-2 border-t border-slate-200">
+                    <button type="button" onclick="closeFollowupModal()" class="px-4 py-2 text-sm font-semibold text-slate-600 bg-slate-100 rounded-xl">ยกเลิก</button>
+                    <button type="submit" class="px-5 py-2 text-sm font-semibold theme-btn rounded-xl">บันทึกการติดตาม</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: CONFIRM DIALOG ==================== -->
+    <div id="confirmModal" class="fixed inset-0 z-[80] hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-sm p-6 text-center space-y-4">
+            <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto">
+                <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+            </div>
+            <div>
+                <h3 id="confirmTitle" class="text-base font-bold text-slate-800">ยืนยันการลบข้อมูล</h3>
+                <p id="confirmMessage" class="text-xs sm:text-sm text-slate-500 mt-1"></p>
+            </div>
+            <div class="flex justify-center gap-2 pt-1">
+                <button onclick="closeConfirmModal()" class="px-4 py-2 text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl">ยกเลิก</button>
+                <button id="confirmOkBtn" class="px-4 py-2 text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 rounded-xl">ยืนยัน</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== TOAST CONTAINER ==================== -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-[90] flex flex-col gap-2 no-print"></div>
+
+    <!-- ==================== APPLICATION SCRIPT ==================== -->
+    <script>
+        // ==========================================
+        // ตั้งค่าการเชื่อมต่อ Supabase และรหัสผ่านแก้ไขข้อมูล
+        // ==========================================
+        const SUPABASE_URL = 'https://uhpuhgwdeuwodtjlucbm.supabase.co';
+        const SUPABASE_ANON_KEY = 'sb_publishable_CVpkW0prrjAalWG42uoIKg_Z8iTpdzD';
+        const ADMIN_PIN = '2570';
+
+        const MAIN_CATEGORIES = [
+            { id: 'medical', label: 'ครุภัณฑ์การแพทย์', icon: 'stethoscope' },
+            { id: 'office', label: 'ครุภัณฑ์สำนักงาน', icon: 'armchair' },
+            { id: 'computer', label: 'ครุภัณฑ์คอมพิวเตอร์', icon: 'monitor' },
+            { id: 'household', label: 'ครุภัณฑ์งานบ้านงานครัว', icon: 'utensils' }
+        ];
+
+        let sb = null;
+        let db = {
+            groups: [],
+            assets: [],
+            repairs: [],
+            followups: [],
+            pmRecords: []
+        };
+
+        let activeCategory = 'medical';
+        let activeSubTab = 'groups';
+        let selectedGroupId = null;
+        let historyModalTab = 'info';
+        let repairTabFilter = 'ongoing';
+        let pmTabFilter = 'due';
+        let assetAddMode = 'single';
+        let currentHistoryAssetId = null;
+        let pendingAdminAction = null;
+
+        // ==========================================
+        // HELPER UTILITIES
+        // ==========================================
+        function escHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function parseLocalDate(dateStr) {
+            if (!dateStr) return null;
+            const parts = String(dateStr).split('-').map(Number);
+            if (parts.length !== 3 || parts.some(isNaN)) return null;
+            return new Date(parts[0], parts[1] - 1, parts[2]);
+        }
+
+        function formatISODate(d) {
+            const y = d.getFullYear();
+            const m = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            return `${y}-${m}-${day}`;
+        }
+
+        function getRelativeDate(offsetDays = 0) {
+            const d = new Date();
+            d.setDate(d.getDate() + offsetDays);
+            return formatISODate(d);
+        }
+
+        function formatDateThai(dateStr) {
+            if (!dateStr) return '-';
+            const d = parseLocalDate(dateStr);
+            if (!d) return dateStr;
+            const months = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+            return `${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear() + 543}`;
+        }
+
+        function getDaysDiff(fromDateStr, toDateStr = null) {
+            const d1 = parseLocalDate(fromDateStr);
+            const d2 = toDateStr ? parseLocalDate(toDateStr) : parseLocalDate(getRelativeDate(0));
+            if (!d1 || !d2) return 0;
+            return Math.round((d2 - d1) / (1000 * 60 * 60 * 24));
+        }
+
+        function setLoading(show, text = 'กำลังดำเนินการ...') {
+            document.getElementById('loadingText').textContent = text;
+            document.getElementById('loadingOverlay').classList.toggle('hidden', !show);
+        }
+
+        function showToast(msg, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            const colors = type === 'error' ? 'bg-rose-600' : type === 'warning' ? 'bg-amber-600' : 'bg-slate-800';
+            const icon = type === 'error' ? 'alert-circle' : type === 'warning' ? 'alert-triangle' : 'check-circle-2';
+            toast.className = `${colors} text-white px-4 py-3 rounded-xl shadow-lg text-xs sm:text-sm font-medium flex items-center gap-2 transition-all duration-300 max-w-sm`;
+            toast.innerHTML = `<i data-lucide="${icon}" class="w-4 h-4 shrink-0"></i><span>${escHtml(msg)}</span>`;
+            container.appendChild(toast);
+            lucide.createIcons();
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        // ==========================================
+        // SUPABASE SYNC (5 TABLES)
+        // ==========================================
+        async function syncFromDatabase(silent = false) {
+            setLoading(true, 'กำลังโหลดข้อมูลจาก Supabase...');
+            try {
+                const [gRes, aRes, rRes, fRes, pmRes] = await Promise.all([
+                    sb.from('asset_groups').select('*').order('name'),
+                    sb.from('assets').select('*').order('asset_no'),
+                    sb.from('repairs').select('*').order('sent_date', { ascending: false }),
+                    sb.from('repair_followups').select('*').order('followup_date', { ascending: true }),
+                    sb.from('asset_pm_records').select('*').order('pm_date', { ascending: false })
+                ]);
+
+                if (gRes.error) throw gRes.error;
+                if (aRes.error) throw aRes.error;
+                if (rRes.error) throw rRes.error;
+                if (fRes.error) throw fRes.error;
+
+                db.groups = gRes.data || [];
+                db.assets = aRes.data || [];
+                db.repairs = rRes.data || [];
+                db.followups = fRes.data || [];
+
+                if (pmRes.error) {
+                    console.warn('PM table warning:', pmRes.error);
+                    db.pmRecords = [];
+                    showToast('ยังไม่ได้สร้างตาราง asset_pm_records ใน Supabase กรุณารันไฟล์ supabase_setup.sql ก่อนครับ', 'warning');
+                } else {
+                    db.pmRecords = pmRes.data || [];
+                }
+
+                renderAll();
+                if (!silent) showToast('ซิงค์ข้อมูลล่าสุดเรียบร้อยแล้ว');
+            } catch (err) {
+                console.error('Supabase sync error:', err);
+                showToast('เชื่อมต่อฐานข้อมูลไม่สำเร็จ: ' + (err.message || err), 'error');
+            } finally {
+                setLoading(false);
+            }
+        }
+
+        // ==========================================
+        // COMPUTED STATUS HELPERS
+        // ==========================================
+        function isAssetRepairing(assetId) {
+            return db.repairs.some(r => r.asset_id === assetId && !r.completed_date);
+        }
+
+        function getWarrantyStatus(warrantyEnd) {
+            if (!warrantyEnd) return { code: 'none', label: 'ไม่ระบุ', badge: 'bg-slate-50 text-slate-500 border-slate-200' };
+            const days = getDaysDiff(getRelativeDate(0), warrantyEnd);
+            if (days < 0) return { code: 'expired', label: 'หมดประกัน', badge: 'bg-rose-50 text-rose-700 border-rose-200' };
+            if (days <= 60) return { code: 'soon', label: `ใกล้หมด (${days} วัน)`, badge: 'bg-amber-50 text-amber-700 border-amber-200' };
+            return { code: 'active', label: 'ในประกัน', badge: 'bg-emerald-50 text-emerald-700 border-emerald-200' };
+        }
+
+        function getAssetPMStatus(assetId) {
+            const recs = db.pmRecords
+                .filter(p => p.asset_id === assetId)
+                .sort((a, b) => {
+                    const cmpDate = (b.pm_date || '').localeCompare(a.pm_date || '');
+                    if (cmpDate !== 0) return cmpDate;
+                    return (b.next_due_date || '').localeCompare(a.next_due_date || '');
+                });
+
+            if (recs.length === 0) {
+                return {
+                    code: 'none',
+                    latest: null,
+                    count: 0,
+                    label: 'ยังไม่เคยบันทึก PM',
+                    shortLabel: 'ยังไม่มีประวัติ PM',
+                    badge: 'bg-slate-100 text-slate-600 border-slate-200'
+                };
+            }
+
+            const latest = recs[0];
+            if (!latest.next_due_date) {
+                return {
+                    code: 'recorded',
+                    latest,
+                    count: recs.length,
+                    label: `ทำล่าสุด ${formatDateThai(latest.pm_date)}`,
+                    shortLabel: `PM ล่าสุด ${formatDateThai(latest.pm_date)}`,
+                    badge: 'bg-sky-50 text-sky-700 border-sky-200'
+                };
+            }
+
+            const days = getDaysDiff(getRelativeDate(0), latest.next_due_date);
+            if (days < 0) {
+                return {
+                    code: 'overdue',
+                    latest,
+                    count: recs.length,
+                    days,
+                    label: `เลยกำหนด PM ${Math.abs(days)} วัน (${formatDateThai(latest.next_due_date)})`,
+                    shortLabel: `เลยกำหนด PM ${Math.abs(days)} วัน`,
+                    badge: 'bg-rose-50 text-rose-700 border-rose-200'
+                };
+            }
+            if (days <= 30) {
+                return {
+                    code: 'soon',
+                    latest,
+                    count: recs.length,
+                    days,
+                    label: `ครบกำหนด PM ใน ${days} วัน (${formatDateThai(latest.next_due_date)})`,
+                    shortLabel: `ใกล้ครบ PM (${days} วัน)`,
+                    badge: 'bg-amber-50 text-amber-700 border-amber-200'
+                };
+            }
+            return {
+                code: 'ok',
+                latest,
+                count: recs.length,
+                days,
+                label: `PM รอบถัดไป ${formatDateThai(latest.next_due_date)}`,
+                shortLabel: `PM ถัดไป ${formatDateThai(latest.next_due_date)}`,
+                badge: 'bg-emerald-50 text-emerald-700 border-emerald-200'
+            };
+        }
+
+        function getCategoryOngoingRepairCount(catId) {
+            const catAssetIds = new Set(db.assets.filter(a => a.category === catId).map(a => a.id));
+            return db.repairs.filter(r => !r.completed_date && catAssetIds.has(r.asset_id)).length;
+        }
+
+        function getCategoryPMDueCount(catId) {
+            return db.assets.filter(a => {
+                if (a.category !== catId) return false;
+                const st = getAssetPMStatus(a.id).code;
+                return st === 'overdue' || st === 'soon';
+            }).length;
+        }
+
+        // ==========================================
+        // THEME & PIN SECURITY
+        // ==========================================
+        function changeTheme(theme) {
+            document.documentElement.setAttribute('data-theme', theme);
+            localStorage.setItem('ward_asset_theme', theme);
+            document.getElementById('themeSelector').value = theme;
+        }
+
+        function isAdminUnlocked() {
+            return sessionStorage.getItem('ward_admin_unlocked') === 'true';
+        }
+
+        function updatePinUI() {
+            const btn = document.getElementById('pinStatusBtn');
+            if (isAdminUnlocked()) {
+                btn.innerHTML = `<i data-lucide="unlock" class="w-3.5 h-3.5 text-emerald-300"></i><span>ปลดล็อกแก้ไขแล้ว 🔓</span>`;
+                btn.classList.add('bg-emerald-500/25', 'border-emerald-300/50');
+            } else {
+                btn.innerHTML = `<i data-lucide="lock" class="w-3.5 h-3.5"></i><span>โหมดอ่านอย่างเดียว 🔒</span>`;
+                btn.classList.remove('bg-emerald-500/25', 'border-emerald-300/50');
+            }
+            lucide.createIcons();
+        }
+
+        function togglePinLock() {
+            if (isAdminUnlocked()) {
+                sessionStorage.removeItem('ward_admin_unlocked');
+                updatePinUI();
+                showToast('ล็อกกลับเป็นโหมดอ่านอย่างเดียวแล้ว');
+            } else {
+                pendingAdminAction = null;
+                openPinModal();
+            }
+        }
+
+        function requireAdmin(callback) {
+            if (isAdminUnlocked()) {
+                callback();
+            } else {
+                pendingAdminAction = callback;
+                openPinModal();
+            }
+        }
+
+        function openPinModal() {
+            document.getElementById('pinInput').value = '';
+            document.getElementById('pinErrorMsg').classList.add('hidden');
+            document.getElementById('pinModal').classList.remove('hidden');
+            setTimeout(() => document.getElementById('pinInput').focus(), 80);
+            lucide.createIcons();
+        }
+
+        function closePinModal() {
+            document.getElementById('pinModal').classList.add('hidden');
+            pendingAdminAction = null;
+        }
+
+        function submitPin(e) {
+            e.preventDefault();
+            const val = document.getElementById('pinInput').value.trim();
+            if (val === ADMIN_PIN) {
+                sessionStorage.setItem('ward_admin_unlocked', 'true');
+                updatePinUI();
+                const action = pendingAdminAction;
+                closePinModal();
+                showToast('ปลดล็อกโหมดแก้ไขข้อมูลเรียบร้อยแล้ว');
+                if (typeof action === 'function') action();
+            } else {
+                document.getElementById('pinErrorMsg').classList.remove('hidden');
+                document.getElementById('pinInput').select();
+            }
+        }
+
+        // ==========================================
+        // RENDER MAIN UI
+        // ==========================================
+        function renderAll() {
+            if (selectedGroupId && !db.groups.some(g => g.id === selectedGroupId && g.category === activeCategory)) {
+                selectedGroupId = null;
+            }
+            renderMainCategoryTabs();
+            renderKPIs();
+            updateSubTabUI();
+            renderGroupView();
+            populateTableFilterGroups();
+            renderTableView();
+            renderPMView();
+            renderRepairsView();
+            lucide.createIcons();
+        }
+
+        function renderMainCategoryTabs() {
+            const container = document.getElementById('mainCategoryTabs');
+            container.innerHTML = MAIN_CATEGORIES.map(cat => {
+                const isActive = activeCategory === cat.id;
+                const count = db.assets.filter(a => a.category === cat.id).length;
+                const ongoing = getCategoryOngoingRepairCount(cat.id);
+                const activeCls = isActive ? 'theme-tab-active font-bold' : 'border-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-50 font-medium';
+                return `
+                    <button onclick="switchMainCategory('${cat.id}')" class="relative flex items-center gap-2 px-4 py-3 text-sm border-b-2 rounded-t-xl whitespace-nowrap transition ${activeCls}">
+                        <i data-lucide="${cat.icon}" class="w-4 h-4"></i>
+                        <span>${cat.label}</span>
+                        <span class="px-2 py-0.5 text-[11px] rounded-full bg-slate-100 text-slate-600">${count}</span>
+                        ${ongoing > 0 ? `<span title="กำลังส่งซ่อม ${ongoing} รายการ" class="px-1.5 py-0.5 text-[10px] font-bold bg-rose-500 text-white rounded-full">${ongoing}</span>` : ''}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function renderKPIs() {
+            const catAssets = db.assets.filter(a => a.category === activeCategory);
+            const total = catAssets.length;
+            const repairing = catAssets.filter(a => isAssetRepairing(a.id)).length;
+            const ready = total - repairing;
+            const pmDue = getCategoryPMDueCount(activeCategory);
+            const warrantyIssue = catAssets.filter(a => {
+                const w = getWarrantyStatus(a.warranty_end).code;
+                return w === 'expired' || w === 'soon';
+            }).length;
+
+            document.getElementById('kpiTotal').textContent = total;
+            document.getElementById('kpiReady').textContent = ready;
+            document.getElementById('kpiRepairing').textContent = repairing;
+            document.getElementById('kpiPMDue').textContent = pmDue;
+            document.getElementById('kpiWarranty').textContent = warrantyIssue;
+
+            const repBadge = document.getElementById('subtabRepairBadge');
+            repBadge.textContent = repairing;
+            repBadge.classList.toggle('hidden', repairing === 0);
+
+            const pmBadge = document.getElementById('subtabPMBadge');
+            pmBadge.textContent = pmDue;
+            pmBadge.classList.toggle('hidden', pmDue === 0);
+        }
+
+        function switchMainCategory(catId) {
+            activeCategory = catId;
+            selectedGroupId = null;
+            document.getElementById('searchInput').value = '';
+            document.getElementById('filterStatus').value = 'ALL';
+            renderAll();
+        }
+
+        function switchSubTab(tab) {
+            activeSubTab = tab;
+            if (tab === 'groups') selectedGroupId = null;
+            updateSubTabUI();
+            if (tab === 'groups') renderGroupView();
+            if (tab === 'pm') renderPMView();
+            if (tab === 'repairs') renderRepairsView();
+            lucide.createIcons();
+        }
+
+        function updateSubTabUI() {
+            document.querySelectorAll('.subtab-btn').forEach(btn => {
+                const isActive = btn.dataset.subtab === activeSubTab;
+                btn.classList.toggle('theme-tab-active', isActive);
+                btn.classList.toggle('border-transparent', !isActive);
+            });
+            document.getElementById('viewGroups').classList.toggle('hidden', activeSubTab !== 'groups');
+            document.getElementById('viewTable').classList.toggle('hidden', activeSubTab !== 'table');
+            document.getElementById('viewPM').classList.toggle('hidden', activeSubTab !== 'pm');
+            document.getElementById('viewRepairs').classList.toggle('hidden', activeSubTab !== 'repairs');
+        }
+
+        function quickFilter(status) {
+            activeSubTab = 'table';
+            document.getElementById('filterStatus').value = status;
+            updateSubTabUI();
+            renderTableView();
+        }
+
+        // ==========================================
+        // VIEW 1: GROUP OVERVIEW & 2-LEVEL DRILL-DOWN
+        // ==========================================
+        function openGroupDrilldown(groupId) {
+            selectedGroupId = groupId;
+            document.getElementById('drillSearchInput').value = '';
+            renderGroupView();
+            lucide.createIcons();
+        }
+
+        function exitGroupDrilldown() {
+            selectedGroupId = null;
+            renderGroupView();
+            lucide.createIcons();
+        }
+
+        function renderGroupView() {
+            const overviewEl = document.getElementById('groupOverviewWrapper');
+            const drillEl = document.getElementById('groupDrilldownWrapper');
+
+            if (selectedGroupId) {
+                overviewEl.classList.add('hidden');
+                drillEl.classList.remove('hidden');
+                renderGroupDrilldown();
+                return;
+            }
+
+            drillEl.classList.add('hidden');
+            overviewEl.classList.remove('hidden');
+
+            const groups = db.groups.filter(g => g.category === activeCategory);
+            const container = document.getElementById('groupCardsContainer');
+            const emptyState = document.getElementById('emptyGroupsState');
+
+            if (groups.length === 0) {
+                container.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+            emptyState.classList.add('hidden');
+
+            container.innerHTML = groups.map(g => {
+                const items = db.assets.filter(a => a.group_id === g.id);
+                const repairingCount = items.filter(a => isAssetRepairing(a.id)).length;
+                const readyCount = items.length - repairingCount;
+                const pmAlertCount = items.filter(a => {
+                    const code = getAssetPMStatus(a.id).code;
+                    return code === 'overdue' || code === 'soon';
+                }).length;
+
+                const previewItems = items.slice(0, 4);
+                const moreCount = items.length - previewItems.length;
+
+                const previewHtml = items.length === 0
+                    ? `<p class="text-xs text-slate-400 italic">ยังไม่มีเครื่องในกลุ่มนี้ — คลิกเพื่อเข้าไปเพิ่มข้อมูล</p>`
+                    : previewItems.map(a => {
+                        const rep = isAssetRepairing(a.id);
+                        return `<span class="inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-mono font-semibold border rounded-md ${rep ? 'bg-rose-50 text-rose-700 border-rose-200' : 'bg-slate-50 text-slate-700 border-slate-200'}">
+                            <span class="w-1.5 h-1.5 rounded-full ${rep ? 'bg-rose-500' : 'bg-emerald-500'}"></span>
+                            ${escHtml(a.asset_no)}
+                        </span>`;
+                    }).join('') + (moreCount > 0 ? `<span class="px-2 py-0.5 text-[11px] font-semibold text-slate-500">+อีก ${moreCount} เครื่อง</span>` : '');
+
+                return `
+                    <div onclick="openGroupDrilldown('${escHtml(g.id)}')" class="group bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-md hover:border-teal-300 transition cursor-pointer overflow-hidden flex flex-col">
+                        <div class="h-1.5 w-full" style="background-color: ${escHtml(g.color || '#0d9488')}"></div>
+                        <div class="p-4 flex-1 flex flex-col gap-3">
+                            <div class="flex justify-between items-start gap-2">
+                                <h3 class="font-bold text-slate-800 text-sm sm:text-base leading-snug group-hover:text-teal-700 transition">${escHtml(g.name)}</h3>
+                                <span class="px-2.5 py-0.5 text-xs font-bold bg-slate-100 text-slate-700 rounded-full shrink-0">${items.length} เครื่อง</span>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2.5 text-xs">
+                                <span class="text-emerald-700 font-semibold">พร้อมใช้: ${readyCount}</span>
+                                <span class="text-slate-300">|</span>
+                                <span class="${repairingCount > 0 ? 'text-rose-600 font-bold' : 'text-slate-400'}">ส่งซ่อม: ${repairingCount}</span>
+                                ${pmAlertCount > 0 ? `<span class="text-slate-300">|</span><span class="text-amber-600 font-bold">เตือน PM: ${pmAlertCount}</span>` : ''}
+                            </div>
+                            <div class="pt-2 border-t border-slate-100 flex flex-wrap gap-1.5 flex-1 items-start content-start">
+                                ${previewHtml}
+                            </div>
+                            <div class="pt-2 border-t border-slate-100 flex justify-between items-center text-xs font-semibold text-teal-700">
+                                <span>ดูรายการเครื่องทั้งหมดในกลุ่ม</span>
+                                <i data-lucide="chevron-right" class="w-4 h-4 group-hover:translate-x-0.5 transition"></i>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderGroupDrilldown() {
+            const grp = db.groups.find(g => g.id === selectedGroupId);
+            if (!grp) { exitGroupDrilldown(); return; }
+
+            const allItems = db.assets.filter(a => a.group_id === grp.id);
+            const repairingCount = allItems.filter(a => isAssetRepairing(a.id)).length;
+            const readyCount = allItems.length - repairingCount;
+
+            document.getElementById('drillGroupDot').style.backgroundColor = grp.color || '#0d9488';
+            document.getElementById('drillGroupName').textContent = grp.name;
+            document.getElementById('drillGroupSummary').textContent = `ทั้งหมด ${allItems.length} เครื่อง • พร้อมใช้ ${readyCount} • กำลังส่งซ่อม ${repairingCount}`;
+
+            const q = document.getElementById('drillSearchInput').value.trim().toLowerCase();
+            const items = allItems.filter(a => {
+                if (!q) return true;
+                return `${a.asset_no} ${a.name} ${a.brand_model || ''} ${a.company || ''}`.toLowerCase().includes(q);
+            });
+
+            const container = document.getElementById('drillAssetsContainer');
+            if (items.length === 0) {
+                container.innerHTML = `
+                    <div class="col-span-full py-12 text-center bg-slate-50/70 border border-dashed border-slate-300 rounded-2xl">
+                        <p class="text-sm font-semibold text-slate-600">${allItems.length === 0 ? 'ยังไม่มีรายการครุภัณฑ์ในกลุ่ม ' + escHtml(grp.name) : 'ไม่พบรายการที่ค้นหา'}</p>
+                        ${allItems.length === 0 ? `<button onclick="requireAdmin(() => openAssetModal(null, '${escHtml(grp.id)}'))" class="mt-3 px-4 py-2 text-xs font-bold theme-btn rounded-xl">+ เพิ่มครุภัณฑ์เครื่องแรกในกลุ่มนี้</button>` : ''}
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = items.map(a => {
+                const repairing = isAssetRepairing(a.id);
+                const pm = getAssetPMStatus(a.id);
+                const w = getWarrantyStatus(a.warranty_end);
+                const repairCount = db.repairs.filter(r => r.asset_id === a.id).length;
+
+                return `
+                    <div onclick="openHistoryModal('${escHtml(a.id)}')" class="bg-white rounded-2xl border border-slate-200 hover:border-teal-400 hover:shadow-md transition cursor-pointer p-4 flex flex-col gap-3">
+                        <div class="flex justify-between items-start gap-2">
+                            <span class="font-mono text-xs sm:text-sm font-bold px-2.5 py-1 bg-slate-900 text-white rounded-lg">${escHtml(a.asset_no)}</span>
+                            ${repairing
+                                ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200"><span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>กำลังส่งซ่อม</span>`
+                                : `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>พร้อมใช้งาน</span>`
+                            }
+                        </div>
+
+                        <div>
+                            <h4 class="font-bold text-slate-800 text-sm leading-snug">${escHtml(a.name)}</h4>
+                            <p class="text-xs text-slate-500 mt-0.5">${a.brand_model ? escHtml(a.brand_model) : 'ไม่ระบุยี่ห้อ/รุ่น'}</p>
+                        </div>
+
+                        <div class="space-y-1.5 pt-2 border-t border-slate-100 text-xs">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-slate-400">PM / สอบเทียบ:</span>
+                                <span class="px-2 py-0.5 rounded-md border text-[11px] font-semibold ${pm.badge}">${escHtml(pm.shortLabel)}</span>
+                            </div>
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-slate-400">ประกัน:</span>
+                                <span class="px-2 py-0.5 rounded-md border text-[11px] font-semibold ${w.badge}">${escHtml(w.label)}</span>
+                            </div>
+                        </div>
+
+                        <div class="pt-2 border-t border-slate-100 flex justify-between items-center text-[11px] text-slate-500">
+                            <span>ซ่อม ${repairCount} ครั้ง • PM ${pm.count} ครั้ง</span>
+                            <span class="font-bold text-teal-700 inline-flex items-center gap-0.5">ดูประวัติ <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i></span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        // ==========================================
+        // VIEW 2: TABLE VIEW
+        // ==========================================
+        function populateTableFilterGroups() {
+            const sel = document.getElementById('filterGroup');
+            const currentVal = sel.value;
+            const groups = db.groups.filter(g => g.category === activeCategory);
+            sel.innerHTML = `<option value="ALL">ทุกกลุ่ม</option>` + groups.map(g => `<option value="${escHtml(g.id)}">${escHtml(g.name)}</option>`).join('');
+            if (groups.some(g => g.id === currentVal)) sel.value = currentVal;
+        }
+
+        function renderTableView() {
+            const q = document.getElementById('searchInput').value.trim().toLowerCase();
+            const gFilter = document.getElementById('filterGroup').value;
+            const sFilter = document.getElementById('filterStatus').value;
+
+            const filtered = db.assets.filter(a => {
+                if (a.category !== activeCategory) return false;
+                if (gFilter !== 'ALL' && a.group_id !== gFilter) return false;
+                const repairing = isAssetRepairing(a.id);
+                const wCode = getWarrantyStatus(a.warranty_end).code;
+                const pmCode = getAssetPMStatus(a.id).code;
+                if (sFilter === 'READY' && repairing) return false;
+                if (sFilter === 'REPAIRING' && !repairing) return false;
+                if (sFilter === 'PM_DUE' && pmCode !== 'overdue' && pmCode !== 'soon') return false;
+                if (sFilter === 'WARRANTY' && wCode !== 'expired' && wCode !== 'soon') return false;
+                if (q) {
+                    const hay = `${a.asset_no} ${a.name} ${a.brand_model || ''} ${a.company || ''} ${a.contact || ''}`.toLowerCase();
+                    if (!hay.includes(q)) return false;
+                }
+                return true;
+            });
+
+            const tbody = document.getElementById('assetTableBody');
+            const empty = document.getElementById('emptyTableState');
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = '';
+                empty.classList.remove('hidden');
+                return;
+            }
+            empty.classList.add('hidden');
+
+            tbody.innerHTML = filtered.map((a, idx) => {
+                const grp = db.groups.find(g => g.id === a.group_id);
+                const repairing = isAssetRepairing(a.id);
+                const w = getWarrantyStatus(a.warranty_end);
+                const pm = getAssetPMStatus(a.id);
+                const zebra = idx % 2 === 1 ? 'bg-slate-50/70' : 'bg-white';
+
+                return `
+                    <tr onclick="openHistoryModal('${escHtml(a.id)}')" class="${zebra} hover:bg-teal-50/50 transition cursor-pointer">
+                        <td class="py-3 px-4 font-mono font-bold text-slate-800 whitespace-nowrap">${escHtml(a.asset_no)}</td>
+                        <td class="py-3 px-4">
+                            <div class="font-semibold text-slate-800">${escHtml(a.name)}</div>
+                            <div class="text-xs text-slate-500 flex items-center gap-1.5 mt-0.5">
+                                <span class="w-2 h-2 rounded-full inline-block" style="background-color:${escHtml(grp ? grp.color : '#94a3b8')}"></span>
+                                <span>${grp ? escHtml(grp.name) : '-'}</span>
+                            </div>
+                        </td>
+                        <td class="py-3 px-4 text-slate-700">${escHtml(a.brand_model || '-')}</td>
+                        <td class="py-3 px-4 whitespace-nowrap text-xs">
+                            <span class="px-2 py-0.5 rounded-md border text-[11px] font-semibold ${pm.badge}">${escHtml(pm.shortLabel)}</span>
+                        </td>
+                        <td class="py-3 px-4 whitespace-nowrap text-xs">
+                            <div class="text-slate-600">รับ: ${formatDateThai(a.received_date)}</div>
+                            <div class="mt-0.5">
+                                <span class="px-1.5 py-0.5 rounded border text-[11px] font-semibold ${w.badge}">${formatDateThai(a.warranty_end)} (${w.label})</span>
+                            </div>
+                        </td>
+                        <td class="py-3 px-4 whitespace-nowrap">
+                            ${repairing
+                                ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200"><span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>กำลังส่งซ่อม</span>`
+                                : `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>พร้อมใช้งาน</span>`
+                            }
+                        </td>
+                        <td class="py-3 px-4 text-right whitespace-nowrap" onclick="event.stopPropagation()">
+                            <div class="inline-flex items-center gap-1">
+                                <button onclick="openHistoryModal('${escHtml(a.id)}')" title="ดูประวัติ" class="px-2.5 py-1.5 text-xs font-semibold theme-badge-soft border rounded-lg hover:opacity-80 transition">ประวัติ</button>
+                                <button onclick="requireAdmin(() => openAssetModal('${escHtml(a.id)}'))" title="แก้ไข" class="p-1.5 text-slate-500 hover:text-blue-600 hover:bg-blue-50 rounded-lg"><i data-lucide="pencil" class="w-4 h-4"></i></button>
+                                <button onclick="requireAdmin(() => confirmDeleteAsset('${escHtml(a.id)}'))" title="ลบ" class="p-1.5 text-slate-500 hover:text-rose-600 hover:bg-rose-50 rounded-lg"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        // ==========================================
+        // VIEW 3: PM SCHEDULE & HISTORY VIEW
+        // ==========================================
+        function setPMTabFilter(mode) {
+            pmTabFilter = mode;
+            const btnDue = document.getElementById('btnPMDue');
+            const btnAll = document.getElementById('btnPMAll');
+            if (mode === 'due') {
+                btnDue.className = 'px-3.5 py-1.5 text-xs font-bold rounded-lg bg-white text-sky-700 shadow-sm transition';
+                btnAll.className = 'px-3.5 py-1.5 text-xs font-bold rounded-lg text-slate-600 hover:text-slate-900 transition';
+            } else {
+                btnAll.className = 'px-3.5 py-1.5 text-xs font-bold rounded-lg bg-white text-sky-700 shadow-sm transition';
+                btnDue.className = 'px-3.5 py-1.5 text-xs font-bold rounded-lg text-slate-600 hover:text-slate-900 transition';
+            }
+            renderPMView();
+        }
+
+        function renderPMView() {
+            const container = document.getElementById('pmListContainer');
+            const catAssets = db.assets.filter(a => a.category === activeCategory);
+            const catAssetMap = new Map(catAssets.map(a => [a.id, a]));
+
+            if (pmTabFilter === 'due') {
+                const priority = { overdue: 1, soon: 2, none: 3, recorded: 4, ok: 5 };
+                const list = catAssets
+                    .map(a => ({ asset: a, pm: getAssetPMStatus(a.id) }))
+                    .filter(item => item.pm.code === 'overdue' || item.pm.code === 'soon' || item.pm.code === 'none')
+                    .sort((a, b) => (priority[a.pm.code] - priority[b.pm.code]) || ((a.pm.days ?? 9999) - (b.pm.days ?? 9999)));
+
+                if (list.length === 0) {
+                    container.innerHTML = `<div class="py-12 text-center text-sm text-slate-400">ไม่มีรายการครุภัณฑ์ที่ครบกำหนดหรือค้างทำ PM ในหมวดนี้</div>`;
+                    return;
+                }
+
+                container.innerHTML = list.map(({ asset, pm }) => {
+                    const grp = db.groups.find(g => g.id === asset.group_id);
+                    return `
+                        <div class="bg-white border border-slate-200 rounded-2xl p-4 flex flex-wrap justify-between items-center gap-3 shadow-sm">
+                            <div class="space-y-1">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <button onclick="openHistoryModal('${escHtml(asset.id)}', 'pm')" class="font-mono text-xs font-bold px-2.5 py-0.5 bg-slate-800 text-white rounded-lg hover:bg-slate-700">${escHtml(asset.asset_no)}</button>
+                                    <span class="font-bold text-slate-800 text-sm">${escHtml(asset.name)}</span>
+                                    <span class="text-xs text-slate-500">(${grp ? escHtml(grp.name) : '-'})</span>
+                                </div>
+                                <div class="flex flex-wrap items-center gap-2 text-xs">
+                                    <span class="px-2 py-0.5 rounded-md border font-semibold ${pm.badge}">${escHtml(pm.label)}</span>
+                                    ${asset.brand_model ? `<span class="text-slate-500">รุ่น: ${escHtml(asset.brand_model)}</span>` : ''}
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <button onclick="requireAdmin(() => openPMModal('${escHtml(asset.id)}'))" class="px-3 py-1.5 text-xs font-semibold bg-sky-600 hover:bg-sky-700 text-white rounded-xl transition">+ บันทึก PM</button>
+                                <button onclick="openHistoryModal('${escHtml(asset.id)}', 'pm')" class="px-3 py-1.5 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition">ดูแฟ้ม</button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+                return;
+            }
+
+            const records = db.pmRecords.filter(p => catAssetMap.has(p.asset_id));
+            if (records.length === 0) {
+                container.innerHTML = `<div class="py-12 text-center text-sm text-slate-400">ยังไม่มีประวัติการทำ PM / สอบเทียบในหมวดนี้</div>`;
+                return;
+            }
+
+            container.innerHTML = records.map(p => {
+                const asset = catAssetMap.get(p.asset_id);
+                const pass = p.result === 'ผ่านพร้อมใช้';
+                return `
+                    <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm flex flex-wrap justify-between items-start gap-3">
+                        <div class="space-y-1.5">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <button onclick="openHistoryModal('${escHtml(asset.id)}', 'pm')" class="font-mono text-xs font-bold px-2.5 py-0.5 bg-slate-800 text-white rounded-lg hover:bg-slate-700">${escHtml(asset.asset_no)}</button>
+                                <span class="font-bold text-slate-800 text-sm">${escHtml(asset.name)}</span>
+                                <span class="px-2 py-0.5 text-[11px] font-bold rounded-full border ${pass ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-rose-50 text-rose-700 border-rose-200'}">${escHtml(p.result)}</span>
+                                <span class="px-2 py-0.5 text-[11px] font-semibold bg-sky-50 text-sky-700 border border-sky-200 rounded-full">${escHtml(p.pm_type)}</span>
+                            </div>
+                            <p class="text-xs text-slate-600">
+                                วันที่ทำ: <strong>${formatDateThai(p.pm_date)}</strong>
+                                ${p.next_due_date ? ` • รอบถัดไป: <strong>${formatDateThai(p.next_due_date)}</strong>` : ''}
+                                ${p.performed_by ? ` • ผู้ดำเนินการ: ${escHtml(p.performed_by)}` : ''}
+                            </p>
+                            ${p.notes ? `<p class="text-xs text-slate-500">หมายเหตุ: ${escHtml(p.notes)}</p>` : ''}
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <button onclick="requireAdmin(() => openPMModal('${escHtml(asset.id)}', '${escHtml(p.id)}'))" class="px-2.5 py-1 text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg transition">แก้ไข</button>
+                            <button onclick="requireAdmin(() => confirmDeletePM('${escHtml(p.id)}'))" class="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        // ==========================================
+        // VIEW 4: REPAIR TRACKING VIEW
+        // ==========================================
+        function setRepairTabFilter(mode) {
+            repairTabFilter = mode;
+            const btnOn = document.getElementById('btnRepairsOngoing');
+            const btnDone = document.getElementById('btnRepairsCompleted');
+            if (mode === 'ongoing') {
+                btnOn.className = 'px-3.5 py-1.5 text-xs font-bold rounded-lg bg-white text-rose-600 shadow-sm transition';
+                btnDone.className = 'px-3.5 py-1.5 text-xs font-bold rounded-lg text-slate-600 hover:text-slate-900 transition';
+            } else {
+                btnDone.className = 'px-3.5 py-1.5 text-xs font-bold rounded-lg bg-white text-emerald-700 shadow-sm transition';
+                btnOn.className = 'px-3.5 py-1.5 text-xs font-bold rounded-lg text-slate-600 hover:text-slate-900 transition';
+            }
+            renderRepairsView();
+        }
+
+        function renderRepairsView() {
+            const container = document.getElementById('repairsListContainer');
+            const catAssetMap = new Map(db.assets.filter(a => a.category === activeCategory).map(a => [a.id, a]));
+
+            const list = db.repairs.filter(r => {
+                if (!catAssetMap.has(r.asset_id)) return false;
+                return repairTabFilter === 'ongoing' ? !r.completed_date : !!r.completed_date;
+            });
+
+            if (list.length === 0) {
+                container.innerHTML = `<div class="py-12 text-center text-sm text-slate-400">${repairTabFilter === 'ongoing' ? 'ไม่มีครุภัณฑ์ที่กำลังส่งซ่อมในหมวดนี้' : 'ยังไม่มีประวัติการซ่อมที่เสร็จสิ้นในหมวดนี้'}</div>`;
+                return;
+            }
+
+            container.innerHTML = list.map(r => {
+                const asset = catAssetMap.get(r.asset_id);
+                const followups = db.followups.filter(f => f.repair_id === r.id);
+                const daysSent = getDaysDiff(r.sent_date, r.completed_date || null);
+
+                const followupsHtml = followups.length === 0
+                    ? `<p class="text-xs text-slate-400 italic">ยังไม่มีบันทึกการติดตาม</p>`
+                    : `<div class="space-y-2 border-l-2 border-slate-200 pl-3 ml-1">
+                        ${followups.map(f => `
+                            <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-2.5 text-xs">
+                                <div class="flex flex-wrap justify-between gap-1 font-semibold text-slate-700 mb-1">
+                                    <span>📅 ติดตามเมื่อ ${formatDateThai(f.followup_date)}</span>
+                                    <div class="flex items-center gap-2">
+                                        ${f.contact_person ? `<span class="text-slate-500">ผู้ให้ข้อมูล: ${escHtml(f.contact_person)}</span>` : ''}
+                                        <button onclick="requireAdmin(() => confirmDeleteFollowup('${escHtml(f.id)}'))" class="text-slate-400 hover:text-rose-600" title="ลบบันทึกติดตามนี้">ลบ</button>
+                                    </div>
+                                </div>
+                                <p class="text-slate-700">${escHtml(f.response)}</p>
+                            </div>
+                        `).join('')}
+                    </div>`;
+
+                return `
+                    <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-sm space-y-3">
+                        <div class="flex flex-wrap justify-between items-start gap-3">
+                            <div>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <button onclick="openHistoryModal('${escHtml(asset.id)}', 'repairs')" class="font-mono text-xs font-bold px-2.5 py-0.5 bg-slate-800 text-white rounded-lg hover:bg-slate-700">${escHtml(asset.asset_no)}</button>
+                                    <span class="font-bold text-slate-800 text-sm sm:text-base">${escHtml(asset.name)}</span>
+                                    ${!r.completed_date
+                                        ? `<span class="px-2.5 py-0.5 text-xs font-bold bg-rose-100 text-rose-700 rounded-full">ส่งซ่อมมาแล้ว ${daysSent} วัน</span>`
+                                        : `<span class="px-2.5 py-0.5 text-xs font-bold bg-emerald-100 text-emerald-700 rounded-full">ซ่อมเสร็จแล้ว (${daysSent} วัน)</span>`
+                                    }
+                                </div>
+                                <p class="text-xs text-slate-500 mt-1">วันที่ส่งซ่อม: <strong>${formatDateThai(r.sent_date)}</strong> ${r.completed_date ? `• ซ่อมเสร็จ: <strong>${formatDateThai(r.completed_date)}</strong> • ค่าซ่อม: <strong>${Number(r.cost || 0).toLocaleString()} บ.</strong>` : ''} • บริษัท: ${escHtml(asset.company || '-')} (${escHtml(asset.contact || '-')})</p>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                ${!r.completed_date ? `
+                                    <button onclick="requireAdmin(() => openFollowupModal('${escHtml(r.id)}'))" class="px-3 py-1.5 text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-300 hover:bg-amber-100 rounded-xl transition">+ บันทึกการติดตาม</button>
+                                    <button onclick="requireAdmin(() => openRepairModal('${escHtml(asset.id)}', '${escHtml(r.id)}', true))" class="px-3 py-1.5 text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl transition">ปิดงานซ่อม (ลงวันซ่อมเสร็จ)</button>
+                                ` : `
+                                    <button onclick="requireAdmin(() => openRepairModal('${escHtml(asset.id)}', '${escHtml(r.id)}', false))" class="px-3 py-1.5 text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition">แก้ไขข้อมูลซ่อม</button>
+                                `}
+                            </div>
+                        </div>
+
+                        <div class="bg-rose-50/50 border border-rose-100 rounded-xl p-3 text-xs sm:text-sm">
+                            <span class="font-bold text-rose-800">อาการที่เสีย:</span> <span class="text-slate-700">${escHtml(r.symptom)}</span>
+                            ${r.resolution ? `<div class="mt-1.5 pt-1.5 border-t border-rose-100"><span class="font-bold text-emerald-800">การแก้ไข:</span> <span class="text-slate-700">${escHtml(r.resolution)}</span></div>` : ''}
+                        </div>
+
+                        <div class="space-y-2">
+                            <h4 class="text-xs font-bold text-slate-600">ประวัติการติดตาม (${followups.length} ครั้ง)</h4>
+                            ${followupsHtml}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // ==========================================
+        // GROUP CRUD
+        // ==========================================
+        function openGroupModal() {
+            const cat = MAIN_CATEGORIES.find(c => c.id === activeCategory);
+            document.getElementById('groupModalCatLabel').textContent = cat ? cat.label : '';
+            resetGroupForm();
+            renderGroupManageList();
+            document.getElementById('groupModal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeGroupModal() {
+            document.getElementById('groupModal').classList.add('hidden');
+        }
+
+        function resetGroupForm() {
+            document.getElementById('editGroupId').value = '';
+            document.getElementById('groupNameInput').value = '';
+            document.getElementById('groupColorInput').value = '#0d9488';
+            document.getElementById('saveGroupBtn').textContent = '+ เพิ่มกลุ่ม';
+            document.getElementById('cancelEditGroupBtn').classList.add('hidden');
+        }
+
+        function editGroup(id) {
+            const g = db.groups.find(x => x.id === id);
+            if (!g) return;
+            document.getElementById('editGroupId').value = g.id;
+            document.getElementById('groupNameInput').value = g.name;
+            document.getElementById('groupColorInput').value = g.color || '#0d9488';
+            document.getElementById('saveGroupBtn').textContent = 'บันทึกการแก้ไข';
+            document.getElementById('cancelEditGroupBtn').classList.remove('hidden');
+        }
+
+        function renderGroupManageList() {
+            const list = db.groups.filter(g => g.category === activeCategory);
+            const el = document.getElementById('groupManageList');
+            if (list.length === 0) {
+                el.innerHTML = `<p class="p-4 text-center text-xs text-slate-400">ยังไม่มีกลุ่มในหมวดนี้</p>`;
+                return;
+            }
+            el.innerHTML = list.map(g => {
+                const count = db.assets.filter(a => a.group_id === g.id).length;
+                return `
+                    <div class="flex items-center justify-between px-3.5 py-2.5 bg-white text-sm">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-3.5 h-3.5 rounded-full shrink-0" style="background-color:${escHtml(g.color || '#0d9488')}"></span>
+                            <span class="font-semibold text-slate-800">${escHtml(g.name)}</span>
+                            <span class="text-xs text-slate-400">(${count})</span>
+                        </div>
+                        <div class="flex items-center gap-1">
+                            <button onclick="editGroup('${escHtml(g.id)}')" class="p-1.5 text-slate-400 hover:text-blue-600 rounded-lg"><i data-lucide="pencil" class="w-4 h-4"></i></button>
+                            <button onclick="deleteGroup('${escHtml(g.id)}')" class="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        async function saveGroup(e) {
+            e.preventDefault();
+            const id = document.getElementById('editGroupId').value;
+            const name = document.getElementById('groupNameInput').value.trim();
+            const color = document.getElementById('groupColorInput').value;
+            if (!name) return;
+
+            setLoading(true, 'กำลังบันทึกกลุ่ม...');
+            try {
+                if (id) {
+                    const { error } = await sb.from('asset_groups').update({ name, color }).eq('id', id);
+                    if (error) throw error;
+                } else {
+                    const { error } = await sb.from('asset_groups').insert([{ category: activeCategory, name, color }]);
+                    if (error) throw error;
+                }
+                await syncFromDatabase(true);
+                resetGroupForm();
+                renderGroupManageList();
+                showToast('บันทึกกลุ่มครุภัณฑ์เรียบร้อยแล้ว');
+            } catch (err) {
+                showToast('บันทึกกลุ่มไม่สำเร็จ: ' + (err.message || err), 'error');
+            } finally {
+                setLoading(false);
+            }
+        }
+
+        function deleteGroup(id) {
+            const count = db.assets.filter(a => a.group_id === id).length;
+            if (count > 0) {
+                showToast(`ไม่สามารถลบกลุ่มนี้ได้ เนื่องจากมีครุภัณฑ์อยู่ ${count} รายการ`, 'warning');
+                return;
+            }
+            openConfirmModal('ยืนยันการลบกลุ่ม', 'คุณต้องการลบกลุ่มครุภัณฑ์นี้ใช่หรือไม่?', async () => {
+                setLoading(true, 'กำลังลบกลุ่ม...');
+                try {
+                    const { error } = await sb.from('asset_groups').delete().eq('id', id);
+                    if (error) throw error;
+                    await syncFromDatabase(true);
+                    renderGroupManageList();
+                    showToast('ลบกลุ่มเรียบร้อยแล้ว');
+                } catch (err) {
+                    showToast('ลบกลุ่มไม่สำเร็จ: ' + (err.message || err), 'error');
+                } finally {
+                    setLoading(false);
+                }
+            });
+        }
+
+        // ==========================================
+        // ASSET CRUD (SINGLE & BULK)
+        // ==========================================
+        function setAssetAddMode(mode) {
+            assetAddMode = mode;
+            const isSingle = mode === 'single';
+            document.getElementById('singleAssetNoWrapper').classList.toggle('hidden', !isSingle);
+            document.getElementById('bulkAssetNoWrapper').classList.toggle('hidden', isSingle);
+            document.getElementById('tabSingleAdd').className = isSingle ? 'px-4 py-2 text-xs font-bold border-b-2 theme-tab-active rounded-t-lg transition' : 'px-4 py-2 text-xs font-bold border-b-2 border-transparent text-slate-500 rounded-t-lg transition';
+            document.getElementById('tabBulkAdd').className = !isSingle ? 'px-4 py-2 text-xs font-bold border-b-2 theme-tab-active rounded-t-lg transition' : 'px-4 py-2 text-xs font-bold border-b-2 border-transparent text-slate-500 rounded-t-lg transition';
+        }
+
+        function populateGroupDropdownForForm(selectedGroup = null) {
+            const cat = document.getElementById('formAssetCategory').value;
+            const groups = db.groups.filter(g => g.category === cat);
+            const sel = document.getElementById('formAssetGroup');
+            if (groups.length === 0) {
+                sel.innerHTML = `<option value="">-- กรุณากดปุ่ม + สร้างกลุ่มใหม่ --</option>`;
+            } else {
+                sel.innerHTML = groups.map(g => `<option value="${escHtml(g.id)}">${escHtml(g.name)}</option>`).join('');
+                if (selectedGroup && groups.some(g => g.id === selectedGroup)) {
+                    sel.value = selectedGroup;
+                }
+            }
+        }
+
+        function openAssetModal(assetId = null, preselectedGroupId = null) {
+            document.getElementById('assetForm').reset();
+            document.getElementById('editAssetId').value = assetId || '';
+            toggleInlineQuickGroup(false);
+            setAssetAddMode('single');
+
+            if (assetId) {
+                const a = db.assets.find(x => x.id === assetId);
+                if (!a) return;
+                document.getElementById('assetModalTitle').textContent = 'แก้ไขข้อมูลครุภัณฑ์';
+                document.getElementById('assetModeTabs').classList.add('hidden');
+                document.getElementById('formAssetCategory').value = a.category;
+                populateGroupDropdownForForm(a.group_id);
+                document.getElementById('formAssetNo').value = a.asset_no;
+                document.getElementById('formAssetName').value = a.name;
+                document.getElementById('formBrandModel').value = a.brand_model || '';
+                document.getElementById('formReceivedDate').value = a.received_date || '';
+                document.getElementById('formWarrantyEnd').value = a.warranty_end || '';
+                document.getElementById('formPrice').value = a.price || 0;
+                document.getElementById('formCompany').value = a.company || '';
+                document.getElementById('formContact').value = a.contact || '';
+            } else {
+                document.getElementById('assetModalTitle').textContent = 'เพิ่มครุภัณฑ์ใหม่';
+                document.getElementById('assetModeTabs').classList.remove('hidden');
+                document.getElementById('formAssetCategory').value = activeCategory;
+                populateGroupDropdownForForm(preselectedGroupId || selectedGroupId);
+                document.getElementById('formReceivedDate').value = getRelativeDate(0);
+            }
+            document.getElementById('assetModal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeAssetModal() {
+            toggleInlineQuickGroup(false);
+            document.getElementById('assetModal').classList.add('hidden');
+        }
+
+        function toggleInlineQuickGroup(forceState = null) {
+            const panel = document.getElementById('inlineQuickGroupPanel');
+            const shouldShow = forceState !== null ? forceState : panel.classList.contains('hidden');
+            panel.classList.toggle('hidden', !shouldShow);
+            if (shouldShow) {
+                document.getElementById('inlineQuickGroupName').value = '';
+                selectInlineGroupColor('#0d9488');
+                setTimeout(() => document.getElementById('inlineQuickGroupName').focus(), 50);
+                lucide.createIcons();
+            }
+        }
+
+        function selectInlineGroupColor(hex) {
+            document.getElementById('inlineQuickGroupColor').value = hex;
+            document.querySelectorAll('.inline-swatch').forEach(btn => {
+                const active = btn.dataset.color === hex;
+                btn.classList.toggle('ring-2', active);
+                btn.classList.toggle('ring-offset-1', active);
+                btn.classList.toggle('ring-slate-800', active);
+            });
+        }
+
+        async function saveInlineQuickGroup() {
+            const nameInput = document.getElementById('inlineQuickGroupName');
+            const name = nameInput.value.trim();
+            const color = document.getElementById('inlineQuickGroupColor').value || '#0d9488';
+            const category = document.getElementById('formAssetCategory').value;
+
+            if (!name) {
+                showToast('กรุณากรอกชื่อกลุ่มครุภัณฑ์', 'warning');
+                nameInput.focus();
+                return;
+            }
+
+            setLoading(true, 'กำลังสร้างกลุ่มใหม่...');
+            try {
+                const { data, error } = await sb
+                    .from('asset_groups')
+                    .insert([{ category, name, color }])
+                    .select()
+                    .single();
+                if (error) throw error;
+                db.groups.push(data);
+                db.groups.sort((a, b) => (a.name || '').localeCompare(b.name || '', 'th'));
+                populateGroupDropdownForForm(data.id);
+                toggleInlineQuickGroup(false);
+                renderAll();
+                showToast(`สร้างกลุ่ม "${name}" และเลือกให้อัตโนมัติแล้ว`);
+            } catch (err) {
+                showToast('สร้างกลุ่มไม่สำเร็จ: ' + (err.message || err), 'error');
+            } finally {
+                setLoading(false);
+            }
+        }
+
+        async function saveAsset(e) {
+            e.preventDefault();
+            const editId = document.getElementById('editAssetId').value;
+            const category = document.getElementById('formAssetCategory').value;
+            const group_id = document.getElementById('formAssetGroup').value;
+            const name = document.getElementById('formAssetName').value.trim();
+            const brand_model = document.getElementById('formBrandModel').value.trim();
+            const received_date = document.getElementById('formReceivedDate').value || null;
+            const warranty_end = document.getElementById('formWarrantyEnd').value || null;
+            const price = Number(document.getElementById('formPrice').value) || 0;
+            const company = document.getElementById('formCompany').value.trim();
+            const contact = document.getElementById('formContact').value.trim();
+
+            if (!group_id) {
+                showToast('กรุณาเลือกหรือสร้างกลุ่มครุภัณฑ์ก่อนบันทึก', 'warning');
+                return;
+            }
+            if (!name) {
+                showToast('กรุณากรอกชื่อครุภัณฑ์', 'warning');
+                return;
+            }
+
+            const basePayload = { category, group_id, name, brand_model, received_date, warranty_end, price, company, contact };
+
+            if (editId) {
+                const asset_no = document.getElementById('formAssetNo').value.trim();
+                if (!asset_no) {
+                    showToast('กรุณากรอกหมายเลขพัสดุ', 'warning');
+                    return;
+                }
+                const dup = db.assets.some(a => a.id !== editId && a.asset_no.toLowerCase() === asset_no.toLowerCase());
+                if (dup) {
+                    showToast(`หมายเลขพัสดุ "${asset_no}" มีอยู่ในระบบแล้ว`, 'error');
+                    return;
+                }
+                setLoading(true, 'กำลังบันทึกการแก้ไข...');
+                try {
+                    const { error } = await sb.from('assets').update({ ...basePayload, asset_no }).eq('id', editId);
+                    if (error) throw error;
+                    await syncFromDatabase(true);
+                    closeAssetModal();
+                    showToast('แก้ไขข้อมูลครุภัณฑ์เรียบร้อยแล้ว');
+                } catch (err) {
+                    showToast('แก้ไขไม่สำเร็จ: ' + (err.message || err), 'error');
+                } finally {
+                    setLoading(false);
+                }
+                return;
+            }
+
+            let assetNos = [];
+            if (assetAddMode === 'single') {
+                const singleNo = document.getElementById('formAssetNo').value.trim();
+                if (!singleNo) {
+                    showToast('กรุณากรอกหมายเลขพัสดุ', 'warning');
+                    document.getElementById('formAssetNo').focus();
+                    return;
+                }
+                assetNos = [singleNo];
+            } else {
+                const raw = document.getElementById('formBulkAssetNos').value;
+                const parsed = raw.split(/[\r\n,]+/).map(s => s.trim()).filter(Boolean);
+                assetNos = [...new Set(parsed)];
+                if (assetNos.length === 0) {
+                    showToast('กรุณากรอกหมายเลขพัสดุอย่างน้อย 1 บรรทัด', 'warning');
+                    document.getElementById('formBulkAssetNos').focus();
+                    return;
+                }
+            }
+
+            const existingSet = new Set(db.assets.map(a => a.asset_no.toLowerCase()));
+            const duplicates = assetNos.filter(no => existingSet.has(no.toLowerCase()));
+            if (duplicates.length > 0) {
+                showToast(`พบหมายเลขพัสดุซ้ำในระบบ: ${duplicates.slice(0, 3).join(', ')}${duplicates.length > 3 ? '...' : ''}`, 'error');
+                return;
+            }
+
+            const rows = assetNos.map(no => ({ ...basePayload, asset_no: no }));
+            setLoading(true, `กำลังบันทึกครุภัณฑ์ ${rows.length} รายการ...`);
+            try {
+                const { error } = await sb.from('assets').insert(rows);
+                if (error) throw error;
+                await syncFromDatabase(true);
+                closeAssetModal();
+                showToast(`เพิ่มครุภัณฑ์ ${rows.length} รายการเรียบร้อยแล้ว`);
+            } catch (err) {
+                showToast('บันทึกครุภัณฑ์ไม่สำเร็จ: ' + (err.message || err), 'error');
+            } finally {
+                setLoading(false);
+            }
+        }
+
+        function confirmDeleteAsset(assetId) {
+            const a = db.assets.find(x => x.id === assetId);
+            if (!a) return;
+            openConfirmModal('ยืนยันการลบครุภัณฑ์', `ต้องการลบ "${a.asset_no} - ${a.name}" พร้อมประวัติ PM และประวัติซ่อมทั้งหมดใช่หรือไม่?`, async () => {
+                setLoading(true, 'กำลังลบข้อมูล...');
+                try {
+                    const { error } = await sb.from('assets').delete().eq('id', assetId);
+                    if (error) throw error;
+                    if (currentHistoryAssetId === assetId) closeHistoryModal();
+                    await syncFromDatabase(true);
+                    showToast('ลบครุภัณฑ์เรียบร้อยแล้ว');
+                } catch (err) {
+                    showToast('ลบไม่สำเร็จ: ' + (err.message || err), 'error');
+                } finally {
+                    setLoading(false);
+                }
+            });
+        }
+
+        // ==========================================
+        // ASSET HISTORY MODAL (3 TABS) & A4 PRINT
+        // ==========================================
+        function switchHistoryTab(tab) {
+            historyModalTab = tab;
+            document.querySelectorAll('.htab-btn').forEach(btn => {
+                const isActive = btn.dataset.htab === tab;
+                btn.classList.toggle('theme-tab-active', isActive);
+                btn.classList.toggle('border-transparent', !isActive);
+                btn.classList.toggle('text-slate-500', !isActive);
+            });
+            document.getElementById('histSectionInfo').classList.toggle('hidden', tab !== 'info');
+            document.getElementById('histSectionPM').classList.toggle('hidden', tab !== 'pm');
+            document.getElementById('histSectionRepairs').classList.toggle('hidden', tab !== 'repairs');
+        }
+
+        function openHistoryModal(assetId, initialTab = 'info') {
+            const a = db.assets.find(x => x.id === assetId);
+            if (!a) return;
+            currentHistoryAssetId = assetId;
+            const grp = db.groups.find(g => g.id === a.group_id);
+            const w = getWarrantyStatus(a.warranty_end);
+            const pmStatus = getAssetPMStatus(assetId);
+            const repairing = isAssetRepairing(assetId);
+
+            document.getElementById('histAssetNoBadge').textContent = a.asset_no;
+            document.getElementById('histAssetTitle').textContent = `${a.name} ${a.brand_model ? `(${a.brand_model})` : ''}`;
+            document.getElementById('histStatusPill').innerHTML = repairing
+                ? `<span class="px-2 py-0.5 text-[11px] font-bold bg-rose-100 text-rose-700 rounded-full">กำลังส่งซ่อม</span>`
+                : `<span class="px-2 py-0.5 text-[11px] font-bold bg-emerald-100 text-emerald-700 rounded-full">พร้อมใช้งาน</span>`;
+            document.getElementById('printTimestamp').textContent = formatDateThai(getRelativeDate(0));
+
+            document.getElementById('histMasterGrid').innerHTML = `
+                <div><span class="text-slate-400 block text-[11px]">หมายเลขพัสดุ</span><span class="font-bold font-mono text-slate-800">${escHtml(a.asset_no)}</span></div>
+                <div><span class="text-slate-400 block text-[11px]">ชื่อครุภัณฑ์</span><span class="font-bold text-slate-800">${escHtml(a.name)}</span></div>
+                <div><span class="text-slate-400 block text-[11px]">ยี่ห้อ / รุ่น</span><span class="font-semibold text-slate-800">${escHtml(a.brand_model || '-')}</span></div>
+                <div><span class="text-slate-400 block text-[11px]">กลุ่มครุภัณฑ์</span><span class="font-semibold text-slate-800">${grp ? escHtml(grp.name) : '-'}</span></div>
+                <div><span class="text-slate-400 block text-[11px]">วันที่รับ</span><span class="font-semibold text-slate-800">${formatDateThai(a.received_date)}</span></div>
+                <div><span class="text-slate-400 block text-[11px]">วันที่หมดประกัน</span><span class="font-semibold text-slate-800">${formatDateThai(a.warranty_end)} (${w.label})</span></div>
+                <div><span class="text-slate-400 block text-[11px]">ราคาจัดซื้อ</span><span class="font-semibold text-slate-800">${Number(a.price || 0).toLocaleString()} บาท</span></div>
+                <div><span class="text-slate-400 block text-[11px]">บริษัท / โทรศัพท์ติดต่อ</span><span class="font-semibold text-slate-800">${escHtml(a.company || '-')} ${a.contact ? `(${escHtml(a.contact)})` : ''}</span></div>
+            `;
+
+            const pmList = db.pmRecords.filter(p => p.asset_id === assetId);
+            document.getElementById('histPMCountBadge').textContent = pmList.length;
+
+            const pmContainer = document.getElementById('histPMContainer');
+            if (pmList.length === 0) {
+                pmContainer.innerHTML = `<p class="text-xs sm:text-sm text-slate-400 italic py-4 text-center border border-dashed border-slate-200 rounded-xl">ยังไม่มีประวัติการทำ PM / สอบเทียบสำหรับครุภัณฑ์นี้</p>`;
+            } else {
+                pmContainer.innerHTML = pmList.map(p => {
+                    const pass = p.result === 'ผ่านพร้อมใช้';
+                    return `
+                        <div class="border border-slate-200 rounded-xl p-3.5 space-y-1.5 print-break-inside-avoid">
+                            <div class="flex flex-wrap justify-between items-center gap-2 text-xs">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span class="font-bold text-slate-800">วันที่ทำ: ${formatDateThai(p.pm_date)}</span>
+                                    <span class="px-2 py-0.5 bg-sky-50 text-sky-700 border border-sky-200 rounded-md font-semibold">${escHtml(p.pm_type)}</span>
+                                    <span class="px-2 py-0.5 rounded-md font-semibold border ${pass ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-rose-50 text-rose-700 border-rose-200'}">${escHtml(p.result)}</span>
+                                </div>
+                                <div class="flex items-center gap-1.5 no-print">
+                                    <button onclick="requireAdmin(() => openPMModal('${escHtml(assetId)}', '${escHtml(p.id)}'))" class="px-2 py-1 text-[11px] font-semibold bg-slate-100 text-slate-700 rounded-lg hover:bg-slate-200">แก้ไข</button>
+                                    <button onclick="requireAdmin(() => confirmDeletePM('${escHtml(p.id)}'))" class="px-2 py-1 text-[11px] font-semibold bg-rose-50 text-rose-600 rounded-lg hover:bg-rose-100">ลบ</button>
+                                </div>
+                            </div>
+                            <p class="text-xs text-slate-600">
+                                รอบถัดไป: <strong>${formatDateThai(p.next_due_date)}</strong>
+                                ${p.performed_by ? ` • ผู้ดำเนินการ: <strong>${escHtml(p.performed_by)}</strong>` : ''}
+                            </p>
+                            ${p.notes ? `<p class="text-xs text-slate-600"><strong>หมายเหตุ:</strong> ${escHtml(p.notes)}</p>` : ''}
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            const repairs = db.repairs.filter(r => r.asset_id === assetId);
+            const totalCost = repairs.reduce((sum, r) => sum + Number(r.cost || 0), 0);
+            document.getElementById('histRepairCountBadge').textContent = repairs.length;
+            document.getElementById('histTotalCost').textContent = totalCost.toLocaleString();
+
+            document.getElementById('histQuickSummary').innerHTML = `
+                <div onclick="switchHistoryTab('pm')" class="bg-sky-50/70 border border-sky-200 rounded-xl p-3 cursor-pointer hover:bg-sky-50 transition">
+                    <p class="text-[11px] font-semibold text-sky-700">สถานะ PM / สอบเทียบ (${pmList.length} ครั้ง)</p>
+                    <p class="text-xs font-bold text-slate-800 mt-1">${escHtml(pmStatus.label)}</p>
+                </div>
+                <div onclick="switchHistoryTab('repairs')" class="bg-rose-50/70 border border-rose-200 rounded-xl p-3 cursor-pointer hover:bg-rose-50 transition">
+                    <p class="text-[11px] font-semibold text-rose-700">ประวัติการส่งซ่อม (${repairs.length} ครั้ง)</p>
+                    <p class="text-xs font-bold text-slate-800 mt-1">ค่าซ่อมสะสม ${totalCost.toLocaleString()} บาท</p>
+                </div>
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+                    <p class="text-[11px] font-semibold text-slate-500">การรับประกัน</p>
+                    <p class="text-xs font-bold text-slate-800 mt-1">${formatDateThai(a.warranty_end)} (${w.label})</p>
+                </div>
+            `;
+
+            const repContainer = document.getElementById('histRepairsContainer');
+            if (repairs.length === 0) {
+                repContainer.innerHTML = `<p class="text-xs sm:text-sm text-slate-400 italic py-4 text-center border border-dashed border-slate-200 rounded-xl">ยังไม่มีประวัติการส่งซ่อมสำหรับครุภัณฑ์นี้</p>`;
+            } else {
+                repContainer.innerHTML = repairs.map(r => {
+                    const fups = db.followups.filter(f => f.repair_id === r.id);
+                    return `
+                        <div class="border border-slate-200 rounded-xl p-3.5 space-y-2 print-break-inside-avoid">
+                            <div class="flex flex-wrap justify-between items-center gap-2 text-xs">
+                                <div class="flex items-center gap-2">
+                                    <span class="font-bold text-slate-800">ส่งซ่อม: ${formatDateThai(r.sent_date)}</span>
+                                    ${r.completed_date
+                                        ? `<span class="px-2 py-0.5 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-md font-semibold">ซ่อมเสร็จ: ${formatDateThai(r.completed_date)}</span>`
+                                        : `<span class="px-2 py-0.5 bg-rose-50 text-rose-700 border border-rose-200 rounded-md font-semibold">กำลังส่งซ่อม</span>`
+                                    }
+                                </div>
+                                <div class="flex items-center gap-1.5">
+                                    <span class="font-bold text-slate-700 mr-1">ค่าซ่อม: ${Number(r.cost || 0).toLocaleString()} บ.</span>
+                                    <button onclick="requireAdmin(() => openFollowupModal('${escHtml(r.id)}'))" class="no-print px-2 py-1 text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200 rounded-lg hover:bg-amber-100">+ ติดตาม</button>
+                                    <button onclick="requireAdmin(() => openRepairModal('${escHtml(assetId)}', '${escHtml(r.id)}', false))" class="no-print px-2 py-1 text-[11px] font-semibold bg-slate-100 text-slate-700 rounded-lg hover:bg-slate-200">แก้ไข</button>
+                                    <button onclick="requireAdmin(() => confirmDeleteRepair('${escHtml(r.id)}'))" class="no-print px-2 py-1 text-[11px] font-semibold bg-rose-50 text-rose-600 rounded-lg hover:bg-rose-100">ลบ</button>
+                                </div>
+                            </div>
+                            <p class="text-xs sm:text-sm text-slate-700"><strong>อาการเสีย:</strong> ${escHtml(r.symptom)}</p>
+                            ${r.resolution ? `<p class="text-xs sm:text-sm text-slate-700"><strong>การแก้ไข:</strong> ${escHtml(r.resolution)}</p>` : ''}
+                            ${fups.length > 0 ? `
+                                <div class="pt-2 mt-2 border-t border-slate-100 space-y-1">
+                                    <p class="text-[11px] font-bold text-slate-500">บันทึกการติดตาม:</p>
+                                    ${fups.map(f => `<div class="text-xs text-slate-600 pl-2 border-l-2 border-slate-300 flex justify-between gap-2"><span><strong>${formatDateThai(f.followup_date)}:</strong> ${escHtml(f.response)} ${f.contact_person ? `(${escHtml(f.contact_person)})` : ''}</span><button onclick="requireAdmin(() => confirmDeleteFollowup('${escHtml(f.id)}'))" class="no-print text-[11px] text-slate-400 hover:text-rose-600 shrink-0">ลบ</button></div>`).join('')}
+                                </div>
+                            ` : ''}
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            switchHistoryTab(initialTab);
+            document.getElementById('historyModal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeHistoryModal() {
+            document.getElementById('historyModal').classList.add('hidden');
+            currentHistoryAssetId = null;
+        }
+
+        // ==========================================
+        // PM / CALIBRATION CRUD
+        // ==========================================
+        function setNextPMMonths(months) {
+            const baseStr = document.getElementById('formPMDate').value || getRelativeDate(0);
+            const d = parseLocalDate(baseStr) || new Date();
+            const origDay = d.getDate();
+            d.setMonth(d.getMonth() + months);
+            if (d.getDate() !== origDay) d.setDate(0);
+            document.getElementById('formPMNextDue').value = formatISODate(d);
+        }
+
+        function openPMModal(assetId, pmId = null) {
+            document.getElementById('pmForm').reset();
+            document.getElementById('pmAssetId').value = assetId;
+            document.getElementById('editPMId').value = pmId || '';
+
+            if (pmId) {
+                const p = db.pmRecords.find(x => x.id === pmId);
+                if (!p) return;
+                document.getElementById('pmModalTitle').innerHTML = `<i data-lucide="clipboard-check" class="w-5 h-5 text-sky-600"></i><span>แก้ไขประวัติ PM / สอบเทียบ</span>`;
+                document.getElementById('formPMDate').value = p.pm_date || '';
+                document.getElementById('formPMType').value = p.pm_type || 'PM ตามรอบ';
+                document.getElementById('formPMResult').value = p.result || 'ผ่านพร้อมใช้';
+                document.getElementById('formPMNextDue').value = p.next_due_date || '';
+                document.getElementById('formPMPerformedBy').value = p.performed_by || '';
+                document.getElementById('formPMNotes').value = p.notes || '';
+            } else {
+                document.getElementById('pmModalTitle').innerHTML = `<i data-lucide="clipboard-check" class="w-5 h-5 text-sky-600"></i><span>บันทึกประวัติการทำ PM / สอบเทียบ</span>`;
+                document.getElementById('formPMDate').value = getRelativeDate(0);
+                setNextPMMonths(12);
+            }
+            document.getElementById('pmModal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closePMModal() {
+            document.getElementById('pmModal').classList.add('hidden');
+        }
+
+        async function savePM(e) {
+            e.preventDefault();
+            const asset_id = document.getElementById('pmAssetId').value;
+            const editId = document.getElementById('editPMId').value;
+            const payload = {
+                asset_id,
+                pm_date: document.getElementById('formPMDate').value,
+                pm_type: document.getElementById('formPMType').value,
+                result: document.getElementById('formPMResult').value,
+                next_due_date: document.getElementById('formPMNextDue').value || null,
+                performed_by: document.getElementById('formPMPerformedBy').value.trim(),
+                notes: document.getElementById('formPMNotes').value.trim()
+            };
+
+            setLoading(true, 'กำลังบันทึกประวัติ PM...');
+            try {
+                if (editId) {
+                    const { error } = await sb.from('asset_pm_records').update(payload).eq('id', editId);
+                    if (error) throw error;
+                } else {
+                    const { error } = await sb.from('asset_pm_records').insert([payload]);
+                    if (error) throw error;
+                }
+                await syncFromDatabase(true);
+                closePMModal();
+                if (currentHistoryAssetId === asset_id) openHistoryModal(asset_id, 'pm');
+                if (payload.result === 'พบข้อบกพร่องต้องส่งซ่อม') {
+                    showToast('บันทึก PM แล้ว — อย่าลืมกด "แจ้งส่งซ่อม" เพื่อให้สถานะเครื่องเปลี่ยนเป็นกำลังส่งซ่อมนะครับ', 'warning');
+                } else {
+                    showToast('บันทึกประวัติ PM / สอบเทียบเรียบร้อยแล้ว');
+                }
+            } catch (err) {
+                showToast('บันทึกประวัติ PM ไม่สำเร็จ: ' + (err.message || err), 'error');
+            } finally {
+                setLoading(false);
+            }
+        }
+
+        function confirmDeletePM(pmId) {
+            openConfirmModal('ยืนยันการลบประวัติ PM', 'คุณต้องการลบรายการประวัติ PM / สอบเทียบนี้ใช่หรือไม่?', async () => {
+                setLoading(true, 'กำลังลบประวัติ PM...');
+                try {
+                    const { error } = await sb.from('asset_pm_records').delete().eq('id', pmId);
+                    if (error) throw error;
+                    await syncFromDatabase(true);
+                    if (currentHistoryAssetId) openHistoryModal(currentHistoryAssetId, 'pm');
+                    showToast('ลบประวัติ PM เรียบร้อยแล้ว');
+                } catch (err) {
+                    showToast('ลบประวัติ PM ไม่สำเร็จ: ' + (err.message || err), 'error');
+                } finally {
+                    setLoading(false);
+                }
+            });
+        }
+
+        // ==========================================
+        // REPAIR & FOLLOW-UP CRUD
+        // ==========================================
+        function openRepairModal(assetId, repairId = null, isClosing = false) {
+            document.getElementById('repairForm').reset();
+            document.getElementById('repairAssetId').value = assetId;
+            document.getElementById('editRepairId').value = repairId || '';
+
+            if (repairId) {
+                const r = db.repairs.find(x => x.id === repairId);
+                if (!r) return;
+                document.getElementById('repairModalTitle').textContent = isClosing ? 'ปิดงานซ่อม (ลงวันซ่อมเสร็จ)' : 'แก้ไขข้อมูลการส่งซ่อม';
+                document.getElementById('formSentDate').value = r.sent_date || '';
+                document.getElementById('formCompletedDate').value = isClosing ? getRelativeDate(0) : (r.completed_date || '');
+                document.getElementById('formSymptom').value = r.symptom || '';
+                document.getElementById('formResolution').value = r.resolution || '';
+                document.getElementById('formRepairCost').value = r.cost || 0;
+            } else {
+                document.getElementById('repairModalTitle').textContent = 'บันทึกการแจ้งส่งซ่อมใหม่';
+                document.getElementById('formSentDate').value = getRelativeDate(0);
+                document.getElementById('formRepairCost').value = 0;
+            }
+            document.getElementById('repairModal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeRepairModal() {
+            document.getElementById('repairModal').classList.add('hidden');
+        }
+
+        async function saveRepair(e) {
+            e.preventDefault();
+            const asset_id = document.getElementById('repairAssetId').value;
+            const editId = document.getElementById('editRepairId').value;
+            const payload = {
+                asset_id,
+                sent_date: document.getElementById('formSentDate').value,
+                completed_date: document.getElementById('formCompletedDate').value || null,
+                symptom: document.getElementById('formSymptom').value.trim(),
+                resolution: document.getElementById('formResolution').value.trim(),
+                cost: Number(document.getElementById('formRepairCost').value) || 0
+            };
+
+            setLoading(true, 'กำลังบันทึกข้อมูลซ่อม...');
+            try {
+                if (editId) {
+                    const { error } = await sb.from('repairs').update(payload).eq('id', editId);
+                    if (error) throw error;
+                } else {
+                    const { error } = await sb.from('repairs').insert([payload]);
+                    if (error) throw error;
+                }
+                await syncFromDatabase(true);
+                closeRepairModal();
+                if (currentHistoryAssetId === asset_id) openHistoryModal(asset_id, 'repairs');
+                showToast('บันทึกข้อมูลการซ่อมเรียบร้อยแล้ว');
+            } catch (err) {
+                showToast('บันทึกข้อมูลซ่อมไม่สำเร็จ: ' + (err.message || err), 'error');
+            } finally {
+                setLoading(false);
+            }
+        }
+
+        function confirmDeleteRepair(repairId) {
+            openConfirmModal('ยืนยันการลบประวัติซ่อม', 'ต้องการลบประวัติการส่งซ่อมนี้พร้อมบันทึกติดตามทั้งหมดใช่หรือไม่?', async () => {
+                setLoading(true, 'กำลังลบประวัติซ่อม...');
+                try {
+                    const { error } = await sb.from('repairs').delete().eq('id', repairId);
+                    if (error) throw error;
+                    await syncFromDatabase(true);
+                    if (currentHistoryAssetId) openHistoryModal(currentHistoryAssetId, 'repairs');
+                    showToast('ลบประวัติการซ่อมเรียบร้อยแล้ว');
+                } catch (err) {
+                    showToast('ลบไม่สำเร็จ: ' + (err.message || err), 'error');
+                } finally {
+                    setLoading(false);
+                }
+            });
+        }
+
+        function openFollowupModal(repairId) {
+            document.getElementById('followupForm').reset();
+            document.getElementById('followupRepairId').value = repairId;
+            document.getElementById('formFollowupDate').value = getRelativeDate(0);
+            document.getElementById('followupModal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeFollowupModal() {
+            document.getElementById('followupModal').classList.add('hidden');
+        }
+
+        async function saveFollowup(e) {
+            e.preventDefault();
+            const payload = {
+                repair_id: document.getElementById('followupRepairId').value,
+                followup_date: document.getElementById('formFollowupDate').value,
+                response: document.getElementById('formFollowupResponse').value.trim(),
+                contact_person: document.getElementById('formFollowupContact').value.trim()
+            };
+
+            setLoading(true, 'กำลังบันทึกการติดตาม...');
+            try {
+                const { error } = await sb.from('repair_followups').insert([payload]);
+                if (error) throw error;
+                await syncFromDatabase(true);
+                closeFollowupModal();
+                if (currentHistoryAssetId) openHistoryModal(currentHistoryAssetId, 'repairs');
+                showToast('บันทึกการติดตามงานซ่อมเรียบร้อยแล้ว');
+            } catch (err) {
+                showToast('บันทึกการติดตามไม่สำเร็จ: ' + (err.message || err), 'error');
+            } finally {
+                setLoading(false);
+            }
+        }
+
+        function confirmDeleteFollowup(followupId) {
+            openConfirmModal('ยืนยันการลบ', 'ต้องการลบบันทึกการติดตามรายการนี้ใช่หรือไม่?', async () => {
+                setLoading(true, 'กำลังลบ...');
+                try {
+                    const { error } = await sb.from('repair_followups').delete().eq('id', followupId);
+                    if (error) throw error;
+                    await syncFromDatabase(true);
+                    if (currentHistoryAssetId) openHistoryModal(currentHistoryAssetId, 'repairs');
+                    showToast('ลบบันทึกการติดตามเรียบร้อยแล้ว');
+                } catch (err) {
+                    showToast('ลบไม่สำเร็จ: ' + (err.message || err), 'error');
+                } finally {
+                    setLoading(false);
+                }
+            });
+        }
+
+        // ==========================================
+        // CSV EXPORT (UTF-8 WITH BOM FOR THAI EXCEL)
+        // ==========================================
+        function downloadCSV(filename, headers, rows) {
+            const esc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+            const content = '\uFEFF' + [headers.map(esc).join(','), ...rows.map(r => r.map(esc).join(','))].join('\n');
+            const blob = new Blob([content], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast(`ส่งออกไฟล์ ${filename} เรียบร้อยแล้ว`);
+        }
+
+        function exportAssetsCSV() {
+            const items = db.assets.filter(a => a.category === activeCategory);
+            if (items.length === 0) { showToast('ไม่มีข้อมูลครุภัณฑ์ในหมวดนี้', 'warning'); return; }
+            const headers = ['หมายเลขพัสดุ', 'กลุ่มครุภัณฑ์', 'ชื่อครุภัณฑ์', 'ยี่ห้อ/รุ่น', 'วันที่รับ', 'วันที่หมดประกัน', 'ราคา(บาท)', 'บริษัท', 'โทรศัพท์ติดต่อ/แฟกซ์', 'PM ล่าสุด', 'PM รอบถัดไป', 'สถานะ'];
+            const rows = items.map(a => {
+                const g = db.groups.find(x => x.id === a.group_id);
+                const pm = getAssetPMStatus(a.id);
+                return [
+                    a.asset_no, g ? g.name : '', a.name, a.brand_model, a.received_date, a.warranty_end,
+                    a.price, a.company, a.contact, pm.latest ? pm.latest.pm_date : '', pm.latest ? (pm.latest.next_due_date || '') : '',
+                    isAssetRepairing(a.id) ? 'กำลังส่งซ่อม' : 'พร้อมใช้งาน'
+                ];
+            });
+            downloadCSV(`ทะเบียนครุภัณฑ์_SICU1_${activeCategory}_${getRelativeDate(0)}.csv`, headers, rows);
+        }
+
+        function exportPMCSV() {
+            const catMap = new Map(db.assets.filter(a => a.category === activeCategory).map(a => [a.id, a]));
+            const items = db.pmRecords.filter(p => catMap.has(p.asset_id));
+            if (items.length === 0) { showToast('ไม่มีประวัติ PM ในหมวดนี้', 'warning'); return; }
+            const headers = ['หมายเลขพัสดุ', 'ชื่อครุภัณฑ์', 'วันที่ทำ PM', 'ประเภทงาน', 'ผลการตรวจ', 'วันครบกำหนดรอบถัดไป', 'ผู้ดำเนินการ', 'หมายเหตุ'];
+            const rows = items.map(p => {
+                const a = catMap.get(p.asset_id);
+                return [a.asset_no, a.name, p.pm_date, p.pm_type, p.result, p.next_due_date || '', p.performed_by, p.notes];
+            });
+            downloadCSV(`ประวัติPM_SICU1_${activeCategory}_${getRelativeDate(0)}.csv`, headers, rows);
+        }
+
+        function exportRepairsCSV() {
+            const catMap = new Map(db.assets.filter(a => a.category === activeCategory).map(a => [a.id, a]));
+            const items = db.repairs.filter(r => catMap.has(r.asset_id));
+            if (items.length === 0) { showToast('ไม่มีประวัติซ่อมในหมวดนี้', 'warning'); return; }
+            const headers = ['หมายเลขพัสดุ', 'ชื่อครุภัณฑ์', 'วันที่ส่งซ่อม', 'อาการที่เสีย', 'การแก้ไข', 'ราคาซ่อม(บาท)', 'วันที่ซ่อมเสร็จ', 'บันทึกการติดตาม'];
+            const rows = items.map(r => {
+                const a = catMap.get(r.asset_id);
+                const fups = db.followups.filter(f => f.repair_id === r.id).map(f => `[${f.followup_date}] ${f.response}`).join(' | ');
+                return [a.asset_no, a.name, r.sent_date, r.symptom, r.resolution, r.cost, r.completed_date || 'กำลังซ่อม', fups];
+            });
+            downloadCSV(`ประวัติซ่อม_SICU1_${activeCategory}_${getRelativeDate(0)}.csv`, headers, rows);
+        }
+
+        // ==========================================
+        // CONFIRM DIALOG & KEYBOARD SHORTCUT
+        // ==========================================
+        function openConfirmModal(title, message, onConfirm) {
+            document.getElementById('confirmTitle').textContent = title;
+            document.getElementById('confirmMessage').textContent = message;
+            document.getElementById('confirmOkBtn').onclick = () => {
+                closeConfirmModal();
+                onConfirm();
+            };
+            document.getElementById('confirmModal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeConfirmModal() {
+            document.getElementById('confirmModal').classList.add('hidden');
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key !== 'Escape') return;
+            const order = [
+                ['confirmModal', closeConfirmModal],
+                ['pinModal', closePinModal],
+                ['followupModal', closeFollowupModal],
+                ['pmModal', closePMModal],
+                ['repairModal', closeRepairModal],
+                ['assetModal', closeAssetModal],
+                ['groupModal', closeGroupModal],
+                ['historyModal', closeHistoryModal],
+            ];
+            for (const [id, fn] of order) {
+                const el = document.getElementById(id);
+                if (el && !el.classList.contains('hidden')) {
+                    fn();
+                    break;
+                }
+            }
+        });
+
+        // ==========================================
+        // INITIALIZATION
+        // ==========================================
+        window.onload = function () {
+            const savedTheme = localStorage.getItem('ward_asset_theme') || 'teal';
+            changeTheme(savedTheme);
+            updatePinUI();
+
+            sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+            document.getElementById('connectionStatusText').textContent = 'สถานะ: เชื่อมต่อฐานข้อมูล Supabase Cloud พร้อมใช้งาน';
+            syncFromDatabase(true);
+        };
+    </script>
 </body>
 </html>
